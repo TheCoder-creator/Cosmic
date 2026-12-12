@@ -59,7 +59,8 @@ document.addEventListener('DOMContentLoaded', function () {
     if (!url) return
     const engine = localStorage.getItem('dy')
     const prefix = engine === 'true' || engine === 'auto' ? '/a/q/' : '/a/'
-    openEntry(activeIframe, { src: prefix + __uv$config.encodeUrl(url), url })
+    const src = url.startsWith(cosmicSearchEndpoint) ? url : prefix + __uv$config.encodeUrl(url)
+    openEntry(activeIframe, { src, url })
   }
 
   let tabCounter = 1
@@ -145,6 +146,8 @@ document.addEventListener('DOMContentLoaded', function () {
   })
 
   addTabButton.click()
+  const initialQuery = new URLSearchParams(location.search).get('q')
+  if (initialQuery?.trim()) navigate(activeFrame(), initialQuery)
 
   function switchTab(event) {
     const tabId = event.target.closest('li').dataset.tabId

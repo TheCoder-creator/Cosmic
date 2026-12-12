@@ -1,3 +1,5 @@
+const cosmicSearchEndpoint = 'https://horizensearch.com/API/cosmic-respones?q='
+
 window.addEventListener('load', () => {
   navigator.serviceWorker.register('../sw.js?v=4', {
     scope: '/a/',
@@ -18,6 +20,10 @@ document.querySelectorAll('#fs, [data-address-form]').forEach((form) => {
 function processUrl(value, path) {
   const url = browserDestination(value)
   if (!url) return
+  if (url.startsWith(cosmicSearchEndpoint)) {
+    location.href = '/?q=' + encodeURIComponent(new URL(url).searchParams.get('q'))
+    return
+  }
   sessionStorage.setItem('GoUrl', __uv$config.encodeUrl(url))
   const dy = localStorage.getItem('dy')
   if (path) {
@@ -37,7 +43,7 @@ function browserDestination(value) {
   const savedEngine = localStorage.getItem('engine')
   const engine = savedEngine && savedEngine !== 'https://horizensearch.com/?q='
     ? savedEngine
-    : 'https://www.google.com/search?q='
+    : cosmicSearchEndpoint
   return engine + encodeURIComponent(text)
 }
 
