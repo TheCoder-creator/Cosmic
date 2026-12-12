@@ -86,6 +86,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const entry = tab.entries[tab.position]
     const attempt = ++tab.attempt
     tab.started = true
+    tab.preparing = entry.engine === 'sj'
     tab.loading = true
     tab.error = ''
     clearTimeout(tab.timer)
@@ -98,6 +99,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (entry.engine === 'sj') {
         const frame = await prepareScramjetFrame(tab.frame)
         if (tab.attempt !== attempt || !tabs.has(tab.item)) return
+        tab.preparing = false
         frame.go(entry.url)
       } else if (entry.engine === 'home') {
         tab.frame.src = '/index.html?tab=1'
@@ -108,7 +110,10 @@ document.addEventListener('DOMContentLoaded', () => {
         tab.frame.src = prefix + __uv$config.encodeUrl(entry.url)
       }
     } catch (error) {
-      if (tab.attempt === attempt) finishLoad(tab, error.message || 'This page could not load.')
+      if (tab.attempt === attempt) {
+        tab.preparing = false
+        finishLoad(tab, error.message || 'This page could not load.')
+      }
     }
   }
 
@@ -201,7 +206,10 @@ document.addEventListener('DOMContentLoaded', () => {
     frame.addEventListener('cosmic-tab-search', (event) => navigate(tab, event.detail))
     frame.addEventListener('error', () => finishLoad(tab, 'This page could not load.'))
     frame.addEventListener('load', () => {
-      if (!tab.started) return
+      if (!tab.started || tab.preparing) return
+      const documentUrl = frame.contentDocument?.URL
+      if (documentUrl === 'about:blank') return
+      if (documentUrl === location.origin + '/index.html?tab=1' && tab.entries[tab.position].engine !== 'home') return
       const entry = observedEntry(tab)
       if (entry) remember(tab, entry)
       const current = tab.entries[tab.position]
