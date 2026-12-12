@@ -9,7 +9,6 @@ if (nav) {
       <a class="icon" href="/./">Cosmic</a>
     </div>
     <div class="fixed-nav-bar-right">
-      <a class="navbar-link" href="/./t"><i class="fa-solid fa-laptop navbar-icon"></i><xn>Ta</xn><xn>bs</xn></a>
       <a class="navbar-link" href="/./s"><i class="fa-solid fa-gear navbar-icon settings-icon"></i><xn>Set</xn><xn>tings</xn></a>
       <a class="navbar-link" href="/./emu"><i class="fa-solid fa-laptop navbar-icon"></i><xn>Emu</xn><xn>lator</xn></a>
     </div>`

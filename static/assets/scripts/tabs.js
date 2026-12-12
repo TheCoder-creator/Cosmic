@@ -4,9 +4,53 @@ document.addEventListener('DOMContentLoaded', function () {
   const iframeContainer = document.getElementById('iframe-container')
 
   const address = document.getElementById('searchbar')
+  const back = document.getElementById('tab-back')
+  const forward = document.getElementById('tab-forward')
+  const home = { src: '/index.html?tab=1', url: '' }
+  const histories = new WeakMap()
+  const activeFrame = () => iframeContainer.querySelector('iframe.active')
+
+  function updateControls(frame) {
+    const { entries, position } = histories.get(frame)
+    address.value = entries[position].url
+    back.disabled = position === 0
+    forward.disabled = position === entries.length - 1
+  }
+
+  function showEntry(frame) {
+    const { entries, position } = histories.get(frame)
+    const entry = entries[position]
+    frame.dataset.tabUrl = entry.url
+    frame.src = entry.src
+    if (frame === activeFrame()) updateControls(frame)
+  }
+
+  function openEntry(frame, entry) {
+    if (!frame) return
+    const history = histories.get(frame)
+    if (history.entries[history.position].src === entry.src) return
+    history.entries.splice(history.position + 1)
+    history.entries.push(entry)
+    history.position += 1
+    showEntry(frame)
+  }
+
+  function moveHistory(offset) {
+    const frame = activeFrame()
+    if (!frame) return
+    const history = histories.get(frame)
+    const next = history.position + offset
+    if (next < 0 || next >= history.entries.length) return
+    history.position = next
+    showEntry(frame)
+  }
+
+  back.addEventListener('click', () => moveHistory(-1))
+  forward.addEventListener('click', () => moveHistory(1))
+  document.getElementById('tab-home').addEventListener('click', () => openEntry(activeFrame(), home))
   document.getElementById('inpbox').addEventListener('submit', (event) => {
     event.preventDefault()
-    navigate(iframeContainer.querySelector('iframe.active'), address.value)
+    navigate(activeFrame(), address.value)
   })
 
   function navigate(activeIframe, input) {
@@ -15,9 +59,7 @@ document.addEventListener('DOMContentLoaded', function () {
     if (!url) return
     const engine = localStorage.getItem('dy')
     const prefix = engine === 'true' || engine === 'auto' ? '/a/q/' : '/a/'
-    activeIframe.dataset.tabUrl = url
-    activeIframe.src = prefix + __uv$config.encodeUrl(url)
-    address.value = url
+    openEntry(activeIframe, { src: prefix + __uv$config.encodeUrl(url), url })
   }
 
   let tabCounter = 1
@@ -67,7 +109,7 @@ document.addEventListener('DOMContentLoaded', function () {
           if (nextTabToActivate && nextIframeToActivate) {
             nextTabToActivate.classList.add('active')
             nextIframeToActivate.classList.add('active')
-            address.value = nextIframeToActivate.dataset.tabUrl || ''
+            updateControls(nextIframeToActivate)
           }
         }
       }
@@ -86,11 +128,13 @@ document.addEventListener('DOMContentLoaded', function () {
 
     address.value = ''
     newIframe.title = 'Cosmic browser tab'
-    newIframe.src = '/?tab=1'
+    histories.set(newIframe, { entries: [home], position: 0 })
+    newIframe.src = home.src
     newIframe.addEventListener('cosmic-tab-search', (event) => navigate(newIframe, event.detail))
     newIframe.dataset.tabId = tabCounter
     newIframe.classList.add('active')
     iframeContainer.appendChild(newIframe)
+    updateControls(newIframe)
 
     newIframe.addEventListener('load', () => {
       const title = newIframe.dataset.tabUrl ? newIframe.contentDocument?.title || newIframe.dataset.tabUrl : 'New Tab'
@@ -120,7 +164,7 @@ document.addEventListener('DOMContentLoaded', function () {
     const selectedIframe = iframeContainer.querySelector(`[data-tab-id='${tabId}']`)
     if (selectedIframe) {
       selectedIframe.classList.add('active')
-      address.value = selectedIframe.dataset.tabUrl || ''
+      updateControls(selectedIframe)
     } else {
       console.log('No selected iframe found with ID:', tabId)
     }
@@ -165,19 +209,6 @@ function expand() {
   activeIframe.requestFullscreen()
 }
 
-function goBack() {
-  const iframeContainer = document.getElementById('iframe-container')
-  const iframes = Array.from(iframeContainer.querySelectorAll('iframe'))
-  const activeIframe = iframes.find((iframe) => iframe.classList.contains('active'))
-  activeIframe.contentWindow.history.back()
-}
-
-function goForward() {
-  const iframeContainer = document.getElementById('iframe-container')
-  const iframes = Array.from(iframeContainer.querySelectorAll('iframe'))
-  const activeIframe = iframes.find((iframe) => iframe.classList.contains('active'))
-  activeIframe.contentWindow.history.forward()
-}
 function erudaToggle() {
   const iframeContainer = document.getElementById('iframe-container')
   const iframes = Array.from(iframeContainer.querySelectorAll('iframe'))

@@ -25,14 +25,19 @@ app.use(express.json())
 app.use(express.urlencoded({ extended: true }))
 app.use(cors())
 app.get(['/g', '/ap', '/games.html', '/apps.html'], (req, res) => res.redirect('/'))
+if (config.routes !== false) {
+  app.get(['/', '/tabs.html'], (req, res) => {
+    if (req.path !== '/') return res.redirect('/')
+    res.sendFile(path.join(__dirname, 'static', 'tabs.html'))
+  })
+  app.get('/t', (req, res) => res.redirect('/'))
+}
 app.use(express.static(path.join(__dirname, 'static')))
 
 if (config.routes !== false) {
   const routes = [
     { path: '/s', file: 'settings.html' },
-    { path: '/t', file: 'tabs.html' },
     { path: '/p', file: 'go.html' },
-    { path: '/', file: 'index.html' },
     { path: '/tos', file: 'tos.html' },
     { path: '/emu', file: 'emu.html' },
   ]
