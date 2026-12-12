@@ -1,0 +1,8 @@
+{
+  "name": "cosmic-wisp-relay",
+  "private": true,
+  "type": "module",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=22" },
+  "dependencies": { "@mercuryworkshop/wisp-js": "0.5.4" }
+}
