@@ -211,7 +211,12 @@ document.addEventListener('DOMContentLoaded', () => {
       if (documentUrl === 'about:blank') return
       if (documentUrl === location.origin + '/index.html?tab=1' && tab.entries[tab.position].engine !== 'home') return
       const entry = observedEntry(tab)
-      if (entry) remember(tab, entry)
+      if (entry && tab.loading) {
+        tab.entries[tab.position] = entry
+        saveSession()
+      } else if (entry) {
+        remember(tab, entry)
+      }
       const current = tab.entries[tab.position]
       const title = frame.contentDocument?.title
       const errorPage = title && /^(proxy error|ultraviolet error|scramjet error|error loading page)/i.test(title)
