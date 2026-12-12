@@ -11,19 +11,8 @@ document.querySelectorAll('#fs, [data-address-form]').forEach((form) => {
 })
 
 function processUrl(value, path) {
-  let url = value.trim()
+  const url = browserDestination(value)
   if (!url) return
-  if (!isUrl(url)) {
-    const engine = localStorage.getItem('engine')
-    const query = encodeURIComponent(url)
-    if (!engine || engine === 'https://horizensearch.com/?q=') {
-      location.href = '/p?q=' + query
-      return
-    }
-    url = engine + query
-  } else if (!/^https?:\/\//i.test(url)) {
-    url = 'https://' + url
-  }
   sessionStorage.setItem('GoUrl', __uv$config.encodeUrl(url))
   const dy = localStorage.getItem('dy')
   if (path) {
@@ -33,6 +22,18 @@ function processUrl(value, path) {
   } else {
     window.location.href = '/a/' + __uv$config.encodeUrl(url)
   }
+}
+
+function browserDestination(value) {
+  const text = value.trim()
+  if (!text) return ''
+  if (isUrl(text)) return /^https?:\/\//i.test(text) ? text : 'https://' + text
+
+  const savedEngine = localStorage.getItem('engine')
+  const engine = savedEngine && savedEngine !== 'https://horizensearch.com/?q='
+    ? savedEngine
+    : 'https://www.google.com/search?q='
+  return engine + encodeURIComponent(text)
 }
 
 function go(value) {

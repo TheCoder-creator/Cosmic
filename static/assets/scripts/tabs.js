@@ -3,6 +3,20 @@ document.addEventListener('DOMContentLoaded', function (event) {
   const tabList = document.getElementById('tab-list')
   const iframeContainer = document.getElementById('iframe-container')
 
+  const address = document.getElementById('searchbar')
+  document.getElementById('inpbox').addEventListener('submit', (event) => {
+    event.preventDefault()
+    const url = browserDestination(address.value)
+    if (!url) return
+    const activeIframe = iframeContainer.querySelector('iframe.active')
+    if (!activeIframe) return
+    const engine = localStorage.getItem('dy')
+    const prefix = engine === 'true' || engine === 'auto' ? '/a/q/' : '/a/'
+    activeIframe.dataset.tabUrl = url
+    activeIframe.src = prefix + __uv$config.encodeUrl(url)
+    address.value = url
+  })
+
   let tabCounter = 1
 
   addTabButton.addEventListener('click', () => {
@@ -18,7 +32,8 @@ document.addEventListener('DOMContentLoaded', function (event) {
 
     const closeButton = document.createElement('button')
     closeButton.classList.add('close-tab')
-    closeButton.innerHTML = '&#10005;'
+    closeButton.textContent = '×'
+    closeButton.setAttribute('aria-label', 'Close tab')
 
     closeButton.addEventListener('click', (event) => {
       event.stopPropagation()
@@ -27,12 +42,14 @@ document.addEventListener('DOMContentLoaded', function (event) {
       const iframeToRemove = iframeContainer.querySelector(`[data-tab-id='${newTab.dataset.tabId}']`)
 
       if (tabToRemove && iframeToRemove) {
+        const wasActive = tabToRemove.classList.contains('active')
         const removedTabId = parseInt(tabToRemove.dataset.tabId)
         tabToRemove.remove()
         iframeToRemove.remove()
 
         const remainingTabs = Array.from(tabList.querySelectorAll('li'))
-        if (remainingTabs.length > 0) {
+        if (!remainingTabs.length) addTabButton.click()
+        if (wasActive && remainingTabs.length > 0) {
           let indexToActivate = remainingTabs.findIndex((tab) => parseInt(tab.dataset.tabId) > removedTabId)
           if (indexToActivate === -1) {
             indexToActivate = remainingTabs.length - 1
@@ -45,6 +62,7 @@ document.addEventListener('DOMContentLoaded', function (event) {
           if (nextTabToActivate && nextIframeToActivate) {
             nextTabToActivate.classList.add('active')
             nextIframeToActivate.classList.add('active')
+            address.value = nextIframeToActivate.dataset.tabUrl || ''
           }
         }
       }
@@ -61,6 +79,8 @@ document.addEventListener('DOMContentLoaded', function (event) {
 
     newTab.classList.add('active')
 
+    address.value = ''
+    newIframe.title = 'Cosmic browser tab'
     newIframe.src = '/'
     newIframe.dataset.tabId = tabCounter
     newIframe.classList.add('active')
@@ -68,53 +88,14 @@ document.addEventListener('DOMContentLoaded', function (event) {
 
     // svery epic
     newIframe.addEventListener('load', () => {
-      const title = newIframe.contentDocument.title
+      const title = newIframe.contentDocument?.title || 'New Tab'
       tabTitle.textContent = title
     })
 
     tabCounter++
   })
 
-  window.addEventListener('message', function (event) {
-    if (event.origin !== window.location.origin) {
-      console.warn('Received message from unexpected origin:', event.origin)
-      return
-    }
-
-    console.log('Received message:', event.data)
-
-    if (event.data && event.data.url) {
-      const iframes = Array.from(iframeContainer.querySelectorAll('iframe'))
-    } else {
-      console.log('No URL data in the message.')
-    }
-
-    const activeIframe = iframes.find((iframe) => iframe.classList.contains('active'))
-
-    if (activeIframe) {
-      console.log('Visible iframe:', activeIframe)
-
-      const tabToUpdate = tabList.querySelector(`[data-tab-id='${activeIframe.dataset.tabId}']`)
-
-      if (tabToUpdate) {
-        console.log('Tab to update:', tabToUpdate)
-
-        const tabTitle = tabToUpdate.querySelector('.tab-title')
-
-        if (tabTitle) {
-          console.log('Tab title:', tabTitle)
-          tabTitle.textContent = event.data.url
-          console.log('Hostname:', event.data.url)
-        } else {
-          console.log('No tab title element found.')
-        }
-      } else {
-        console.log('No tab to update found.')
-      }
-    } else {
-      console.log('No visible iframe found.')
-    }
-  })
+  addTabButton.click()
 
   function switchTab(event) {
     const tabId = event.target.closest('li').dataset.tabId
@@ -134,6 +115,7 @@ document.addEventListener('DOMContentLoaded', function (event) {
     const selectedIframe = iframeContainer.querySelector(`[data-tab-id='${tabId}']`)
     if (selectedIframe) {
       selectedIframe.classList.add('active')
+      address.value = selectedIframe.dataset.tabUrl || ''
     } else {
       console.log('No selected iframe found with ID:', tabId)
     }

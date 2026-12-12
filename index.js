@@ -24,12 +24,11 @@ if (config.challenge) {
 app.use(express.json())
 app.use(express.urlencoded({ extended: true }))
 app.use(cors())
+app.get(['/g', '/ap', '/games.html', '/apps.html'], (req, res) => res.redirect('/'))
 app.use(express.static(path.join(__dirname, 'static')))
 
 if (config.routes !== false) {
   const routes = [
-    { path: '/ap', file: 'apps.html' },
-    { path: '/g', file: 'games.html' },
     { path: '/s', file: 'settings.html' },
     { path: '/t', file: 'tabs.html' },
     { path: '/p', file: 'go.html' },
