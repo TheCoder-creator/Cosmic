@@ -46,6 +46,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const dynamic = ['true', 'auto'].includes(localStorage.getItem('dy'))
   engine.value = localStorage.getItem('cosmic.proxy') || (dynamic ? 'dy' : 'uv')
   relay.value = localStorage.getItem('cosmic.wispRelay') || ''
+  relay.placeholder = defaultWispRelay
   relayForm.hidden = engine.value !== 'sj'
   engine.addEventListener('change', () => {
     localStorage.setItem('cosmic.proxy', engine.value)
@@ -57,6 +58,11 @@ document.addEventListener('DOMContentLoaded', () => {
   })
   relayForm.addEventListener('submit', (event) => {
     event.preventDefault()
+    if (!relay.value.trim()) {
+      localStorage.removeItem('cosmic.wispRelay')
+      status.textContent = 'Using the default relay.'
+      return
+    }
     const endpoint = new URL(relay.value)
     const local = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)
     if ((endpoint.protocol !== 'wss:' && !(local && endpoint.protocol === 'ws:')) ||

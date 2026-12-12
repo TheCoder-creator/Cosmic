@@ -1,3 +1,5 @@
+const defaultWispRelay = 'wss://route.horizensearch.com'
+
 let controllerPromise
 const scramjetFrames = new WeakMap()
 
@@ -43,7 +45,7 @@ async function startScramjet(relay) {
 }
 
 async function prepareScramjetFrame(frame) {
-  controllerPromise ||= startScramjet(localStorage.getItem('cosmic.wispRelay')).catch(error => {
+  controllerPromise ||= startScramjet(localStorage.getItem('cosmic.wispRelay') || defaultWispRelay).catch(error => {
     controllerPromise = null
     throw error
   })

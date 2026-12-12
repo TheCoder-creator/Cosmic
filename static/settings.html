@@ -135,7 +135,8 @@
           </select>
           <form id="wisp-settings" hidden>
             <label for="wisp-relay">Wisp relay URL</label>
-            <input class="key-form" id="wisp-relay" type="url" placeholder="wss://your-relay.example/wisp/" required />
+            <input class="key-form" id="wisp-relay" type="url" />
+            <p>Leave blank to use the Cosmic relay.</p>
             <button class="key-button" type="submit">Save relay</button>
             <p id="wisp-status" role="status"></p>
           </form>
@@ -192,7 +193,8 @@
       </div>
     </div>
     <script src="/assets/scripts/main.js?v=33"></script>
-    <script src="/assets/scripts/settings.js?v=24"></script>
+    <script src="/assets/scripts/scramjet.js?v=2"></script>
+    <script src="/assets/scripts/settings.js?v=25"></script>
     <!-- DO NOT REMOVE-->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-WKJQ5QHQTJ"></script>
     <script>
