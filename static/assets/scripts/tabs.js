@@ -1,237 +1,311 @@
-document.addEventListener('DOMContentLoaded', function () {
-  const addTabButton = document.getElementById('add-tab')
+document.addEventListener('DOMContentLoaded', () => {
   const tabList = document.getElementById('tab-list')
-  const iframeContainer = document.getElementById('iframe-container')
-
+  const frames = document.getElementById('iframe-container')
   const address = document.getElementById('searchbar')
   const back = document.getElementById('tab-back')
   const forward = document.getElementById('tab-forward')
-  const home = { src: '/index.html?tab=1', url: '' }
-  const histories = new WeakMap()
-  const activeFrame = () => iframeContainer.querySelector('iframe.active')
+  const reopen = document.getElementById('reopen-tab')
+  const status = document.getElementById('tab-status')
+  const statusText = document.getElementById('tab-status-text')
+  const retry = document.getElementById('tab-retry')
+  const home = { url: '', engine: 'home' }
+  const searchOrigin = new URL(cosmicSearchEndpoint).origin
+  const engines = ['home', 'search', 'uv', 'dy', 'sj']
+  const tabs = new Map()
+  const closed = []
+  let active
+  let dragged
 
-  function updateControls(frame) {
-    const { entries, position } = histories.get(frame)
-    address.value = entries[position].url
-    back.disabled = position === 0
-    forward.disabled = position === entries.length - 1
+  function webUrl(value) {
+    try {
+      const url = new URL(value)
+      return ['http:', 'https:'].includes(url.protocol) ? url.href : ''
+    } catch {
+      return ''
+    }
   }
 
-  function showEntry(frame) {
-    const { entries, position } = histories.get(frame)
-    const entry = entries[position]
-    frame.dataset.tabUrl = entry.url
-    frame.src = entry.src
-    if (frame === activeFrame()) updateControls(frame)
+  function validEntry(entry) {
+    if (!entry || !engines.includes(entry.engine)) return false
+    if (entry.engine === 'home') return entry.url === ''
+    if (entry.engine === 'search' && !entry.url?.startsWith(cosmicSearchEndpoint)) return false
+    return Boolean(webUrl(entry.url))
   }
 
-  function openEntry(frame, entry) {
-    if (!frame) return
-    const history = histories.get(frame)
-    if (history.entries[history.position].src === entry.src) return
-    history.entries.splice(history.position + 1)
-    history.entries.push(entry)
-    history.position += 1
-    showEntry(frame)
+  function snapshot(tab) {
+    return { entries: tab.entries, position: tab.position }
+  }
+
+  function saveSession() {
+    try {
+      const order = Array.from(tabList.children, item => tabs.get(item))
+      sessionStorage.setItem('cosmic.tabs', JSON.stringify({
+        active: order.indexOf(active),
+        tabs: order.map(snapshot),
+        closed,
+      }))
+    } catch {
+      // Tabs can still be used when storage is unavailable.
+    }
+  }
+
+  function updateToolbar() {
+    if (!active) return
+    address.value = active.entries[active.position].url
+    back.disabled = active.position === 0
+    forward.disabled = active.position === active.entries.length - 1
+    reopen.disabled = !closed.length
+    status.hidden = !active.loading && !active.error
+    statusText.textContent = active.loading ? 'Loading…' : active.error
+    retry.hidden = !active.error
+  }
+
+  function selectTab(tab) {
+    if (active) {
+      active.item.classList.remove('active')
+      active.frame.classList.remove('active')
+      active.label.removeAttribute('aria-current')
+    }
+    active = tab
+    tab.item.classList.add('active')
+    tab.frame.classList.add('active')
+    tab.label.setAttribute('aria-current', 'page')
+    updateToolbar()
+    if (!tab.started) showEntry(tab)
+    saveSession()
+  }
+
+  function finishLoad(tab, error = '') {
+    clearTimeout(tab.timer)
+    tab.loading = false
+    tab.error = error
+    if (tab === active) updateToolbar()
+  }
+
+  async function showEntry(tab) {
+    const entry = tab.entries[tab.position]
+    const attempt = ++tab.attempt
+    tab.started = true
+    tab.loading = true
+    tab.error = ''
+    clearTimeout(tab.timer)
+    tab.timer = setTimeout(() => {
+      finishLoad(tab, 'This page is taking too long. Check your connection or relay, then retry.')
+    }, 15000)
+    if (tab === active) updateToolbar()
+
+    try {
+      if (entry.engine === 'sj') {
+        const frame = await prepareScramjetFrame(tab.frame)
+        if (tab.attempt !== attempt || !tabs.has(tab.item)) return
+        frame.go(entry.url)
+      } else if (entry.engine === 'home') {
+        tab.frame.src = '/index.html?tab=1'
+      } else if (entry.engine === 'search') {
+        tab.frame.src = entry.url
+      } else {
+        const prefix = entry.engine === 'dy' ? '/a/q/' : '/a/'
+        tab.frame.src = prefix + __uv$config.encodeUrl(entry.url)
+      }
+    } catch (error) {
+      if (tab.attempt === attempt) finishLoad(tab, error.message || 'This page could not load.')
+    }
+  }
+
+  function remember(tab, entry) {
+    if (tab.entries[tab.position].url === entry.url && tab.entries[tab.position].engine === entry.engine) return false
+    tab.entries.splice(tab.position + 1, Infinity, entry)
+    if (tab.entries.length > 30) tab.entries.shift()
+    tab.position = tab.entries.length - 1
+    saveSession()
+    return true
+  }
+
+  function openEntry(tab, entry) {
+    if (tab && remember(tab, entry)) showEntry(tab)
   }
 
   function moveHistory(offset) {
-    const frame = activeFrame()
-    if (!frame) return
-    const history = histories.get(frame)
-    const next = history.position + offset
-    if (next < 0 || next >= history.entries.length) return
-    history.position = next
-    showEntry(frame)
+    if (!active) return
+    const next = active.position + offset
+    if (next < 0 || next >= active.entries.length) return
+    active.position = next
+    showEntry(active)
+    saveSession()
   }
 
+  function navigate(tab, input) {
+    const url = webUrl(browserDestination(input))
+    if (!url) return
+    const engine = url.startsWith(cosmicSearchEndpoint)
+      ? 'search'
+      : localStorage.getItem('cosmic.proxy') ||
+        (['true', 'auto'].includes(localStorage.getItem('dy')) ? 'dy' : 'uv')
+    if (engines.includes(engine)) openEntry(tab, { url, engine })
+  }
+
+  function observedEntry(tab) {
+    try {
+      const locationInTab = new URL(tab.frame.contentWindow.location.href)
+      if (locationInTab.origin !== location.origin) return
+      const parts = locationInTab.pathname + locationInTab.search + locationInTab.hash
+      const scramjet = scramjetFrames.get(tab.frame)
+      if (scramjet && parts.startsWith(scramjet.prefix)) {
+        const url = webUrl(decodeURIComponent(locationInTab.pathname.slice(scramjet.prefix.length)) + locationInTab.hash)
+        if (url) return { url, engine: 'sj' }
+      }
+      const engine = parts.startsWith('/a/q/') ? 'dy' : 'uv'
+      const prefix = engine === 'dy' ? '/a/q/' : '/a/'
+      if (parts.startsWith(prefix)) {
+        const url = webUrl(__uv$config.decodeUrl(parts.slice(prefix.length)))
+        if (url) return { url, engine }
+      }
+    } catch {
+      // Cross-origin results are tracked through their verified messages.
+    }
+  }
+
+  function createTab(state = { entries: [home], position: 0 }, activate = true) {
+    const item = document.createElement('li')
+    item.draggable = true
+    const label = document.createElement('button')
+    label.type = 'button'
+    label.className = 'tab-title'
+    label.textContent = state.entries[state.position].url || 'New Tab'
+    const close = document.createElement('button')
+    close.type = 'button'
+    close.className = 'close-tab'
+    close.textContent = '×'
+    close.setAttribute('aria-label', 'Close tab')
+    const frame = document.createElement('iframe')
+    frame.title = 'Cosmic browser tab'
+    frame.referrerPolicy = 'origin'
+    const tab = { ...state, item, label, frame, attempt: 0, loading: false, error: '' }
+
+    label.addEventListener('click', () => selectTab(tab))
+    close.addEventListener('click', () => {
+      const next = item.nextElementSibling || item.previousElementSibling
+      closed.push(snapshot(tab))
+      if (closed.length > 10) closed.shift()
+      clearTimeout(tab.timer)
+      tabs.delete(item)
+      frame.remove()
+      item.remove()
+      if (tab === active) {
+        if (next) selectTab(tabs.get(next))
+        else createTab()
+      }
+      updateToolbar()
+      saveSession()
+    })
+    frame.addEventListener('cosmic-tab-search', (event) => navigate(tab, event.detail))
+    frame.addEventListener('error', () => finishLoad(tab, 'This page could not load.'))
+    frame.addEventListener('load', () => {
+      if (!tab.started) return
+      const entry = observedEntry(tab)
+      if (entry) remember(tab, entry)
+      const current = tab.entries[tab.position]
+      const title = frame.contentDocument?.title
+      const errorPage = title && /^(proxy error|ultraviolet error|scramjet error|error loading page)/i.test(title)
+      label.textContent = current.url ? title || new URL(current.url).hostname : 'New Tab'
+      finishLoad(tab, errorPage ? 'The proxy could not load this page.' : '')
+    })
+    item.append(label, close)
+    tabs.set(item, tab)
+    tabList.append(item)
+    frames.append(frame)
+    if (activate) selectTab(tab)
+    return tab
+  }
+
+  function validState(state) {
+    return state && Array.isArray(state.entries) && state.entries.length <= 30 &&
+      Number.isInteger(state.position) && state.position >= 0 && state.position < state.entries.length &&
+      state.entries.every(validEntry)
+  }
+
+  try {
+    const session = JSON.parse(sessionStorage.getItem('cosmic.tabs'))
+    const restored = Array.isArray(session?.tabs) ? session.tabs.filter(validState).slice(0, 12) : []
+    const recentlyClosed = Array.isArray(session?.closed) ? session.closed.filter(validState).slice(-10) : []
+    closed.push(...recentlyClosed)
+    const restoredTabs = restored.map(state => createTab(state, false))
+    if (restoredTabs.length) selectTab(restoredTabs[session.active] || restoredTabs[0])
+  } catch {
+    // An invalid or older session starts with a fresh tab.
+  }
+
+  if (!active) createTab()
+  const initialQuery = new URLSearchParams(location.search).get('q')
+  if (initialQuery?.trim()) {
+    history.replaceState(null, '', '/')
+    navigate(active, initialQuery)
+  }
+
+  document.getElementById('add-tab').addEventListener('click', () => createTab())
+  reopen.addEventListener('click', () => {
+    if (closed.length) createTab(closed.pop())
+  })
+  document.getElementById('tab-home').addEventListener('click', () => openEntry(active, home))
   back.addEventListener('click', () => moveHistory(-1))
   forward.addEventListener('click', () => moveHistory(1))
-  document.getElementById('tab-home').addEventListener('click', () => openEntry(activeFrame(), home))
+  document.getElementById('tab-reload').addEventListener('click', () => showEntry(active))
+  retry.addEventListener('click', () => showEntry(active))
   document.getElementById('inpbox').addEventListener('submit', (event) => {
     event.preventDefault()
-    navigate(activeFrame(), address.value)
+    navigate(active, address.value)
   })
 
-  function navigate(activeIframe, input) {
-    if (!activeIframe) return
-    const url = browserDestination(input)
+  window.addEventListener('message', (event) => {
+    if (event.origin !== searchOrigin || event.data?.type !== 'cosmic:search-navigation') return
+    const tab = Array.from(tabs.values()).find(candidate => candidate.frame.contentWindow === event.source)
+    if (tab?.entries[tab.position].engine !== 'search') return
+    const url = webUrl(event.data.url)
     if (!url) return
-    const engine = localStorage.getItem('dy')
-    const prefix = engine === 'true' || engine === 'auto' ? '/a/q/' : '/a/'
-    const src = url.startsWith(cosmicSearchEndpoint) ? url : prefix + __uv$config.encodeUrl(url)
-    openEntry(activeIframe, { src, url })
-  }
-
-  let tabCounter = 1
-
-  addTabButton.addEventListener('click', () => {
-    const newTab = document.createElement('li')
-    const tabTitle = document.createElement('button')
-    const newIframe = document.createElement('iframe')
-
-    tabTitle.type = 'button'
-    tabTitle.textContent = 'New Tab'
-    tabTitle.className = 'tab-title'
-    newTab.dataset.tabId = tabCounter
-    tabTitle.addEventListener('click', switchTab)
-    newTab.setAttribute('draggable', true)
-
-    const closeButton = document.createElement('button')
-    closeButton.type = 'button'
-    closeButton.classList.add('close-tab')
-    closeButton.textContent = '×'
-    closeButton.setAttribute('aria-label', 'Close tab')
-
-    closeButton.addEventListener('click', (event) => {
-      event.stopPropagation()
-
-      const tabToRemove = tabList.querySelector(`[data-tab-id='${newTab.dataset.tabId}']`)
-      const iframeToRemove = iframeContainer.querySelector(`[data-tab-id='${newTab.dataset.tabId}']`)
-
-      if (tabToRemove && iframeToRemove) {
-        const wasActive = tabToRemove.classList.contains('active')
-        const removedTabId = parseInt(tabToRemove.dataset.tabId)
-        tabToRemove.remove()
-        iframeToRemove.remove()
-
-        const remainingTabs = Array.from(tabList.querySelectorAll('li'))
-        if (!remainingTabs.length) addTabButton.click()
-        if (wasActive && remainingTabs.length > 0) {
-          let indexToActivate = remainingTabs.findIndex((tab) => parseInt(tab.dataset.tabId) > removedTabId)
-          if (indexToActivate === -1) {
-            indexToActivate = remainingTabs.length - 1
-          }
-          const nextTabToActivate = remainingTabs[indexToActivate]
-          const nextIframeToActivate = iframeContainer.querySelector(
-            `[data-tab-id='${nextTabToActivate.dataset.tabId}']`
-          )
-
-          if (nextTabToActivate && nextIframeToActivate) {
-            nextTabToActivate.classList.add('active')
-            nextIframeToActivate.classList.add('active')
-            updateControls(nextIframeToActivate)
-          }
-        }
-      }
-    })
-
-    newTab.appendChild(tabTitle)
-    newTab.appendChild(closeButton)
-    tabList.appendChild(newTab)
-
-    const allTabs = Array.from(tabList.querySelectorAll('li'))
-    allTabs.forEach((tab) => tab.classList.remove('active'))
-    const allIframes = Array.from(iframeContainer.querySelectorAll('iframe'))
-    allIframes.forEach((iframe) => iframe.classList.remove('active'))
-
-    newTab.classList.add('active')
-
-    address.value = ''
-    newIframe.title = 'Cosmic browser tab'
-    histories.set(newIframe, { entries: [home], position: 0 })
-    newIframe.src = home.src
-    newIframe.addEventListener('cosmic-tab-search', (event) => navigate(newIframe, event.detail))
-    newIframe.dataset.tabId = tabCounter
-    newIframe.classList.add('active')
-    iframeContainer.appendChild(newIframe)
-    updateControls(newIframe)
-
-    newIframe.addEventListener('load', () => {
-      const title = newIframe.dataset.tabUrl ? newIframe.contentDocument?.title || newIframe.dataset.tabUrl : 'New Tab'
-      tabTitle.textContent = title
-    })
-
-    tabCounter++
+    navigate(event.data.newTab === true ? createTab() : tab, url)
   })
-
-  addTabButton.click()
-  const initialQuery = new URLSearchParams(location.search).get('q')
-  if (initialQuery?.trim()) navigate(activeFrame(), initialQuery)
-
-  function switchTab(event) {
-    const tabId = event.target.closest('li').dataset.tabId
-
-    const allTabs = Array.from(tabList.querySelectorAll('li'))
-    allTabs.forEach((tab) => tab.classList.remove('active'))
-    const allIframes = Array.from(iframeContainer.querySelectorAll('iframe'))
-    allIframes.forEach((iframe) => iframe.classList.remove('active'))
-
-    const selectedTab = tabList.querySelector(`[data-tab-id='${tabId}']`)
-    if (selectedTab) {
-      selectedTab.classList.add('active')
-    } else {
-      console.log('No selected tab found with ID:', tabId)
-    }
-
-    const selectedIframe = iframeContainer.querySelector(`[data-tab-id='${tabId}']`)
-    if (selectedIframe) {
-      selectedIframe.classList.add('active')
-      updateControls(selectedIframe)
-    } else {
-      console.log('No selected iframe found with ID:', tabId)
-    }
-  }
-
-  let dragTab = null
 
   tabList.addEventListener('dragstart', (event) => {
-    dragTab = event.target
+    dragged = event.target.closest('li')
   })
-
   tabList.addEventListener('dragover', (event) => {
+    const target = event.target.closest('li')
+    if (!dragged || !target || target === dragged) return
     event.preventDefault()
-    const targetTab = event.target
-    if (dragTab && targetTab.tagName === 'LI' && targetTab !== dragTab) {
-      const targetIndex = Array.from(tabList.children).indexOf(targetTab)
-      const dragIndex = Array.from(tabList.children).indexOf(dragTab)
-      if (targetIndex < dragIndex) {
-        tabList.insertBefore(dragTab, targetTab)
-      } else {
-        tabList.insertBefore(dragTab, targetTab.nextSibling)
-      }
-    }
+    const after = event.clientX > target.getBoundingClientRect().left + target.offsetWidth / 2
+    tabList.insertBefore(dragged, after ? target.nextSibling : target)
+  })
+  tabList.addEventListener('dragend', () => {
+    dragged = null
+    saveSession()
   })
 
-  tabList.addEventListener('dragend', () => {
-    dragTab = null
-  })
+  // Push-state and hash changes do not fire an iframe load event.
+  setInterval(() => {
+    if (active.loading || active.error) return
+    const entry = observedEntry(active)
+    if (entry && remember(active, entry)) updateToolbar()
+  }, 750)
 })
 
-function reload() {
-  const iframeContainer = document.getElementById('iframe-container')
-  const iframes = Array.from(iframeContainer.querySelectorAll('iframe'))
-  const activeIframe = iframes.find((iframe) => iframe.classList.contains('active'))
-  activeIframe.src = activeIframe.src
-}
-
 function expand() {
-  const iframeContainer = document.getElementById('iframe-container')
-  const iframes = Array.from(iframeContainer.querySelectorAll('iframe'))
-  const activeIframe = iframes.find((iframe) => iframe.classList.contains('active'))
-  activeIframe.requestFullscreen()
+  document.querySelector('#iframe-container iframe.active')?.requestFullscreen()
 }
 
 function erudaToggle() {
-  const iframeContainer = document.getElementById('iframe-container')
-  const iframes = Array.from(iframeContainer.querySelectorAll('iframe'))
-  const activeIframe = iframes.find((iframe) => iframe.classList.contains('active'))
-
-  const erudaWindow = activeIframe.contentWindow
-  const erudaDocument = activeIframe.contentDocument
-
-  if (!erudaWindow || !erudaDocument) return
-
-  if (erudaWindow.eruda?._isInit) {
-    erudaWindow.eruda.destroy()
-  } else {
-    let script = erudaDocument.createElement('script')
-    script.src = 'https://cdn.jsdelivr.net/npm/eruda'
-    script.onload = function () {
-      if (!erudaWindow) return
-      erudaWindow.eruda.init()
-      erudaWindow.eruda.show()
-    }
-    erudaWindow.document?.head?.appendChild(script) || erudaDocument.head.appendChild(script)
+  const frame = document.querySelector('#iframe-container iframe.active')
+  const page = frame?.contentDocument
+  if (!page) return
+  const eruda = frame.contentWindow.eruda
+  if (eruda?._isInit) {
+    eruda.destroy()
+    return
   }
+  const script = page.createElement('script')
+  script.src = 'https://cdn.jsdelivr.net/npm/eruda'
+  script.onload = () => {
+    frame.contentWindow.eruda.init()
+    frame.contentWindow.eruda.show()
+  }
+  page.head.append(script)
 }

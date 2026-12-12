@@ -126,15 +126,19 @@
           <button class="key-button" value="Save" onclick="SaveEngine();">Save</button>
         </div>
         <div class="settings-card">
-          <h3>Choose your <b>Pr</b>oxy</h3>
-          <p>
-            Ultra<xn>vio</xn>let is the main <xn>pro</xn>xy, but Dynamic is faster and supports more sites! (Dynamic is
-            still in beta, so it has some bugs.)
-          </p>
+          <h3>Browsing engine</h3>
+          <label for="pChange">Proxy engine</label>
           <select id="pChange">
             <option value="uv">Ultraviolet (Default)</option>
             <option value="dy">Dynamic</option>
+            <option value="sj">Scramjet (Experimental)</option>
           </select>
+          <form id="wisp-settings" hidden>
+            <label for="wisp-relay">Wisp relay URL</label>
+            <input class="key-form" id="wisp-relay" type="url" placeholder="wss://your-relay.example/wisp/" required />
+            <button class="key-button" type="submit">Save relay</button>
+            <p id="wisp-status" role="status"></p>
+          </form>
         </div>
         <div class="settings-card">
           <h3>Set Background Image</h3>
@@ -188,7 +192,7 @@
       </div>
     </div>
     <script src="/assets/scripts/main.js?v=33"></script>
-    <script src="/assets/scripts/settings.js?v=23"></script>
+    <script src="/assets/scripts/settings.js?v=24"></script>
     <!-- DO NOT REMOVE-->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-WKJQ5QHQTJ"></script>
     <script>

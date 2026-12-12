@@ -37,35 +37,36 @@ document.addEventListener('DOMContentLoaded', function () {
   document.getElementById('ab-settings-switch').checked = true
 })
 
-// Dyn
-document.addEventListener('DOMContentLoaded', function () {
-  function pChange(selectedValue) {
-    if (selectedValue === 'uv') {
-      localStorage.setItem('uv', 'true')
-      localStorage.setItem('dy', 'false')
-    } else if (selectedValue === 'dy') {
-      localStorage.setItem('uv', 'false')
-      localStorage.setItem('dy', 'true')
+document.addEventListener('DOMContentLoaded', () => {
+  const engine = document.getElementById('pChange')
+  const relayForm = document.getElementById('wisp-settings')
+  if (!engine || !relayForm) return
+  const relay = document.getElementById('wisp-relay')
+  const status = document.getElementById('wisp-status')
+  const dynamic = ['true', 'auto'].includes(localStorage.getItem('dy'))
+  engine.value = localStorage.getItem('cosmic.proxy') || (dynamic ? 'dy' : 'uv')
+  relay.value = localStorage.getItem('cosmic.wispRelay') || ''
+  relayForm.hidden = engine.value !== 'sj'
+  engine.addEventListener('change', () => {
+    localStorage.setItem('cosmic.proxy', engine.value)
+    if (engine.value !== 'sj') {
+      localStorage.setItem('dy', String(engine.value === 'dy'))
+      localStorage.setItem('uv', String(engine.value === 'uv'))
     }
-  }
-
-  var pChangeElement = document.getElementById('pChange')
-
-  if (pChangeElement) {
-    pChangeElement.addEventListener('change', function () {
-      var selectedOption = this.value
-      pChange(selectedOption)
-    })
-
-    var storedP = localStorage.getItem('uv')
-    if (storedP === 'true') {
-      pChangeElement.value = 'uv'
-    } else if (localStorage.getItem('dy') === 'true' || localStorage.getItem('dy') === 'auto') {
-      pChangeElement.value = 'dy'
-    } else {
-      pChangeElement.value = 'uv'
+    relayForm.hidden = engine.value !== 'sj'
+  })
+  relayForm.addEventListener('submit', (event) => {
+    event.preventDefault()
+    const endpoint = new URL(relay.value)
+    const local = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname)
+    if ((endpoint.protocol !== 'wss:' && !(local && endpoint.protocol === 'ws:')) ||
+        endpoint.username || endpoint.password || endpoint.hash) {
+      status.textContent = 'Enter a secure Wisp relay URL starting with wss://.'
+      return
     }
-  }
+    localStorage.setItem('cosmic.wispRelay', endpoint.href)
+    status.textContent = 'Relay saved.'
+  })
 })
 
 // Key

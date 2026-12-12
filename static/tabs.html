@@ -8,10 +8,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="shortcut icon" id="tab-favicon" href="favicon.png" />
     <title id="tab-title">Cosmic Proxy</title>
-    <link rel="stylesheet" href="/assets/styles/tab.css?v=3" />
+    <link rel="stylesheet" href="/assets/styles/tab.css?v=4" />
     <link rel="stylesheet" href="/assets/styles/horizon.css" />
     <script defer src="/assets/scripts/horizon.js"></script>
-    <script defer src="/assets/scripts/tabs.js?v=6"></script>
+    <script defer src="/assets/scripts/scramjet.js?v=1"></script>
+    <script defer src="/assets/scripts/tabs.js?v=7"></script>
   </head>
   <body>
     <div class="container">
@@ -19,12 +20,13 @@
         <nav class="browser-tabs" aria-label="Open tabs">
           <ul id="tab-list"></ul>
           <button id="add-tab" type="button">+ New Tab</button>
+          <button id="reopen-tab" type="button" disabled>Reopen tab</button>
         </nav>
         <nav class="browser-toolbar" aria-label="Browser controls">
           <button id="tab-home" class="browser-button" type="button" title="Home" aria-label="Home"><span class="browser-icon" aria-hidden="true">⌂</span></button>
           <button class="browser-button" type="button" title="Back" aria-label="Back" id="tab-back" disabled><span class="browser-icon" aria-hidden="true">←</span></button>
           <button class="browser-button" type="button" title="Forward" aria-label="Forward" id="tab-forward" disabled><span class="browser-icon" aria-hidden="true">→</span></button>
-          <button class="browser-button" type="button" title="Reload" aria-label="Reload" onclick="reload()"><span class="browser-icon" aria-hidden="true">↻</span></button>
+          <button class="browser-button" type="button" title="Reload" aria-label="Reload" id="tab-reload"><span class="browser-icon" aria-hidden="true">↻</span></button>
           <form class="address-bar-search-form" id="inpbox" role="search">
             <input class="address-bar-input" id="searchbar" placeholder="Search or enter a URL" aria-label="Search or enter a URL" required />
             <button class="browser-button browser-go" type="submit" aria-label="Go"><span class="browser-icon" aria-hidden="true">→</span></button>
@@ -37,6 +39,10 @@
         </nav>
       </header>
       <div class="iframe-container" id="iframe-container"></div>
+      <aside id="tab-status" class="tab-status" hidden>
+        <span id="tab-status-text" role="status"></span>
+        <button id="tab-retry" type="button" hidden>Retry</button>
+      </aside>
     </div>
     <script src="/assets/scripts/index.js?v=19"></script>
     <script src="./m/bundle.js?v=4"></script>

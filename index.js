@@ -33,6 +33,15 @@ if (config.routes !== false) {
   app.get('/t', (req, res) => res.redirect('/'))
   app.get(['/emu', '/emu.html'], (req, res) => res.redirect('https://demo.emulatorjs.org/'))
 }
+const proxyAssets = {
+  core: '@mercuryworkshop/scramjet',
+  controller: '@mercuryworkshop/scramjet-controller',
+  utils: '@mercuryworkshop/scramjet-utils',
+  epoxy: '@mercuryworkshop/epoxy-transport',
+}
+for (const [route, packageName] of Object.entries(proxyAssets)) {
+  app.use('/scramjet/' + route, express.static(path.join(__dirname, 'node_modules', packageName, 'dist')))
+}
 app.use(express.static(path.join(__dirname, 'static')))
 
 if (config.routes !== false) {

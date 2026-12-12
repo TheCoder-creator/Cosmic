@@ -8,7 +8,7 @@ body { margin: 0; background: #111614; color: #ebf4ee; font: 14px Inter, system-
 .browser-chrome { background: #141715; }
 .browser-tabs { display: flex; align-items: end; gap: 6px; padding: 4px 10px 0; border-bottom: 1px solid var(--tab-divider); }
 #tab-list { display: flex; gap: 5px; overflow-x: auto; min-width: 0; margin: 0; padding: 0; list-style: none; }
-#tab-list li, #add-tab { flex: 0 0 auto; border: 1px solid transparent; border-bottom: 0; border-radius: 9px 9px 0 0; background: #202522; }
+#tab-list li, #add-tab, #reopen-tab { flex: 0 0 auto; border: 1px solid transparent; border-bottom: 0; border-radius: 9px 9px 0 0; background: #202522; }
 #tab-list li { display: flex; align-items: center; max-width: 184px; min-width: 106px; }
 #tab-list li.active { border-color: var(--tab-accent); background: #0a100c; color: var(--tab-accent); }
 button { font: inherit; color: inherit; cursor: pointer; }
@@ -16,7 +16,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .tab-title { flex: 1; min-width: 0; padding: 8px 4px 8px 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; text-align: start; }
 .close-tab { width: 26px; align-self: stretch; color: #b4beb8; }
 .close-tab:hover, #add-tab:hover { background: #2d3831; }
-#add-tab { padding: 8px 12px; border-color: var(--tab-divider); }
+#add-tab, #reopen-tab { padding: 8px 12px; border-color: var(--tab-divider); }
 .browser-toolbar, .address-bar-search-form { display: flex; align-items: center; gap: 7px; min-width: 0; }
 .browser-toolbar { flex-wrap: wrap; padding: 8px 10px; border-bottom: 1px solid var(--tab-divider); }
 .address-bar-search-form { flex: 1 1 240px; }
@@ -42,4 +42,23 @@ button { font: inherit; color: inherit; cursor: pointer; }
 }
 .browser-emulator {
   padding-inline: 10px;
+}
+
+#reopen-tab:disabled { display: none; }
+.tab-status {
+  position: fixed;
+  inset: auto 12px 12px;
+  width: fit-content;
+  max-width: calc(100vw - 48px);
+  padding: 10px 14px;
+  border: 1px solid var(--tab-divider);
+  border-radius: 10px;
+  background: #141715;
+}
+.tab-status button {
+  margin-inline-start: 8px;
+  padding: 4px 8px;
+  border: 1px solid var(--tab-accent);
+  border-radius: 6px;
+  background: #202522;
 }
