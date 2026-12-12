@@ -207,3 +207,9 @@ body.cosmic-home {
 .cosmic-home .home-quick-label {
   margin: 26px 0 12px;
 }
+
+.cosmic-tab-home .home-chrome,
+.cosmic-tab-home .home-quick-label,
+.cosmic-tab-home .home-shortcuts {
+  display: none;
+}

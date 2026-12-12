@@ -6,7 +6,12 @@ window.addEventListener('load', () => {
 document.querySelectorAll('#fs, [data-address-form]').forEach((form) => {
   form.addEventListener('submit', (event) => {
     event.preventDefault()
-    processUrl(form.querySelector('input').value, '/p')
+    const input = form.querySelector('input').value
+    if (window.frameElement && new URLSearchParams(window.location.search).get('tab') === '1') {
+      window.frameElement.dispatchEvent(new CustomEvent('cosmic-tab-search', { detail: input }))
+      return
+    }
+    processUrl(input, '/p')
   })
 })
 

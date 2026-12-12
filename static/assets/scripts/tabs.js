@@ -1,4 +1,4 @@
-document.addEventListener('DOMContentLoaded', function (event) {
+document.addEventListener('DOMContentLoaded', function () {
   const addTabButton = document.getElementById('add-tab')
   const tabList = document.getElementById('tab-list')
   const iframeContainer = document.getElementById('iframe-container')
@@ -6,31 +6,36 @@ document.addEventListener('DOMContentLoaded', function (event) {
   const address = document.getElementById('searchbar')
   document.getElementById('inpbox').addEventListener('submit', (event) => {
     event.preventDefault()
-    const url = browserDestination(address.value)
-    if (!url) return
-    const activeIframe = iframeContainer.querySelector('iframe.active')
+    navigate(iframeContainer.querySelector('iframe.active'), address.value)
+  })
+
+  function navigate(activeIframe, input) {
     if (!activeIframe) return
+    const url = browserDestination(input)
+    if (!url) return
     const engine = localStorage.getItem('dy')
     const prefix = engine === 'true' || engine === 'auto' ? '/a/q/' : '/a/'
     activeIframe.dataset.tabUrl = url
     activeIframe.src = prefix + __uv$config.encodeUrl(url)
     address.value = url
-  })
+  }
 
   let tabCounter = 1
 
   addTabButton.addEventListener('click', () => {
     const newTab = document.createElement('li')
-    const tabTitle = document.createElement('span')
+    const tabTitle = document.createElement('button')
     const newIframe = document.createElement('iframe')
 
-    tabTitle.textContent = `New Tab`
+    tabTitle.type = 'button'
+    tabTitle.textContent = 'New Tab'
     tabTitle.className = 'tab-title'
     newTab.dataset.tabId = tabCounter
-    newTab.addEventListener('click', switchTab)
+    tabTitle.addEventListener('click', switchTab)
     newTab.setAttribute('draggable', true)
 
     const closeButton = document.createElement('button')
+    closeButton.type = 'button'
     closeButton.classList.add('close-tab')
     closeButton.textContent = '×'
     closeButton.setAttribute('aria-label', 'Close tab')
@@ -81,14 +86,14 @@ document.addEventListener('DOMContentLoaded', function (event) {
 
     address.value = ''
     newIframe.title = 'Cosmic browser tab'
-    newIframe.src = '/'
+    newIframe.src = '/?tab=1'
+    newIframe.addEventListener('cosmic-tab-search', (event) => navigate(newIframe, event.detail))
     newIframe.dataset.tabId = tabCounter
     newIframe.classList.add('active')
     iframeContainer.appendChild(newIframe)
 
-    // svery epic
     newIframe.addEventListener('load', () => {
-      const title = newIframe.contentDocument?.title || 'New Tab'
+      const title = newIframe.dataset.tabUrl ? newIframe.contentDocument?.title || newIframe.dataset.tabUrl : 'New Tab'
       tabTitle.textContent = title
     })
 
@@ -130,7 +135,7 @@ document.addEventListener('DOMContentLoaded', function (event) {
   tabList.addEventListener('dragover', (event) => {
     event.preventDefault()
     const targetTab = event.target
-    if (targetTab.tagName === 'LI' && targetTab !== dragTab) {
+    if (dragTab && targetTab.tagName === 'LI' && targetTab !== dragTab) {
       const targetIndex = Array.from(tabList.children).indexOf(targetTab)
       const dragIndex = Array.from(tabList.children).indexOf(dragTab)
       if (targetIndex < dragIndex) {
