@@ -8,11 +8,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="shortcut icon" id="tab-favicon" href="favicon.png" />
     <title id="tab-title">Cosmic Proxy</title>
-    <link rel="stylesheet" href="/assets/styles/tab.css?v=2" />
+    <link rel="stylesheet" href="/assets/styles/tab.css?v=3" />
     <link rel="stylesheet" href="/assets/styles/horizon.css" />
     <script defer src="/assets/scripts/horizon.js"></script>
     <script defer src="/assets/scripts/tabs.js?v=5"></script>
-    <script src="https://kit.fontawesome.com/1237c86ba0.js" crossorigin="anonymous"></script>
   </head>
   <body>
     <div class="container">
@@ -22,17 +21,18 @@
           <button id="add-tab" type="button">+ New Tab</button>
         </nav>
         <nav class="browser-toolbar" aria-label="Browser controls">
-          <button id="tab-home" class="browser-button" type="button" title="Home" aria-label="Home"><i class="fa-solid fa-house" aria-hidden="true"></i></button>
-          <button class="browser-button" type="button" title="Back" aria-label="Back" id="tab-back" disabled><i class="fa-solid fa-arrow-left" aria-hidden="true"></i></button>
-          <button class="browser-button" type="button" title="Forward" aria-label="Forward" id="tab-forward" disabled><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button>
-          <button class="browser-button" type="button" title="Reload" aria-label="Reload" onclick="reload()"><i class="fa-solid fa-rotate-right" aria-hidden="true"></i></button>
+          <button id="tab-home" class="browser-button" type="button" title="Home" aria-label="Home"><span class="browser-icon" aria-hidden="true">⌂</span></button>
+          <button class="browser-button" type="button" title="Back" aria-label="Back" id="tab-back" disabled><span class="browser-icon" aria-hidden="true">←</span></button>
+          <button class="browser-button" type="button" title="Forward" aria-label="Forward" id="tab-forward" disabled><span class="browser-icon" aria-hidden="true">→</span></button>
+          <button class="browser-button" type="button" title="Reload" aria-label="Reload" onclick="reload()"><span class="browser-icon" aria-hidden="true">↻</span></button>
           <form class="address-bar-search-form" id="inpbox" role="search">
             <input class="address-bar-input" id="searchbar" placeholder="Search or enter a URL" aria-label="Search or enter a URL" required />
-            <button class="browser-button browser-go" type="submit" aria-label="Go"><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button>
+            <button class="browser-button browser-go" type="submit" aria-label="Go"><span class="browser-icon" aria-hidden="true">→</span></button>
           </form>
-          <button class="browser-button" type="button" title="Fullscreen" aria-label="Fullscreen" onclick="expand()"><i class="fa-solid fa-expand" aria-hidden="true"></i></button>
-          <button class="browser-button" type="button" title="Inspect" aria-label="Inspect" onclick="erudaToggle()"><i class="fa-solid fa-code" aria-hidden="true"></i></button>
-          <a class="browser-button" href="/s" title="Settings" aria-label="Settings"><i class="fa-solid fa-gear" aria-hidden="true"></i></a>
+          <button class="browser-button" type="button" title="Fullscreen" aria-label="Fullscreen" onclick="expand()"><span class="browser-icon" aria-hidden="true">⛶</span></button>
+          <button class="browser-button" type="button" title="Inspect" aria-label="Inspect" onclick="erudaToggle()"><span class="browser-icon" aria-hidden="true">‹/›</span></button>
+          <a class="browser-button" href="/s" title="Settings" aria-label="Settings"><span class="browser-icon" aria-hidden="true">⚙</span></a>
+          <a class="browser-button browser-emulator" href="/emu">Emulator</a>
           <div class="horizon-status" data-horizon-status></div>
         </nav>
       </header>

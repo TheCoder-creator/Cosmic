@@ -30,3 +30,16 @@ button { font: inherit; color: inherit; cursor: pointer; }
 @media (max-width: 630px) {
   .browser-toolbar .horizon-status { margin-inline-start: auto; }
 }
+
+.browser-icon {
+  font-family: system-ui, sans-serif;
+  font-size: 19px;
+  line-height: 1;
+}
+.browser-button:disabled {
+  opacity: .45;
+  cursor: default;
+}
+.browser-emulator {
+  padding-inline: 10px;
+}

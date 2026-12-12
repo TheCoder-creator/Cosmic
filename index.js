@@ -31,6 +31,7 @@ if (config.routes !== false) {
     res.sendFile(path.join(__dirname, 'static', 'tabs.html'))
   })
   app.get('/t', (req, res) => res.redirect('/'))
+  app.get(['/emu', '/emu.html'], (req, res) => res.redirect('https://demo.emulatorjs.org/'))
 }
 app.use(express.static(path.join(__dirname, 'static')))
 
@@ -39,7 +40,6 @@ if (config.routes !== false) {
     { path: '/s', file: 'settings.html' },
     { path: '/p', file: 'go.html' },
     { path: '/tos', file: 'tos.html' },
-    { path: '/emu', file: 'emu.html' },
   ]
 
   routes.forEach((route) => {
