@@ -20,18 +20,19 @@ async function openCosmicBlank() {
   }
 }
 
+function startCosmicBlank() {
+  if (window === top && location.protocol !== 'about:' && localStorage.getItem('ab') !== 'false') {
+    openCosmicBlank()
+  }
+}
+
 document.addEventListener('DOMContentLoaded', () => {
   const button = document.getElementById('open-about-blank')
   if (!button || window !== top || location.protocol === 'about:') return
   button.hidden = false
-  const message = document.getElementById('about-blank-status')
-  const openBlank = async () => {
+  button.addEventListener('click', async () => {
     button.disabled = true
-    const opened = await openCosmicBlank()
+    await openCosmicBlank()
     button.disabled = false
-    message.hidden = opened
-    return opened
-  }
-  button.addEventListener('click', openBlank)
-  if (localStorage.getItem('ab') !== 'false') openBlank()
+  })
 })

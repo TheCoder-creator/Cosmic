@@ -8,10 +8,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="shortcut icon" id="tab-favicon" href="favicon.png" />
     <title id="tab-title">Cosmic Proxy</title>
-    <link rel="stylesheet" href="/assets/styles/tab.css?v=5" />
+    <script src="/assets/scripts/about-blank.js?v=2"></script>
+    <script>startCosmicBlank()</script>
+    <link rel="stylesheet" href="/assets/styles/tab.css?v=6" />
     <link rel="stylesheet" href="/assets/styles/horizon.css" />
     <script defer src="/assets/scripts/horizon.js"></script>
-    <script defer src="/assets/scripts/about-blank.js?v=1"></script>
     <script defer src="/assets/scripts/scramjet.js?v=3"></script>
     <script defer src="/assets/scripts/tabs.js?v=10"></script>
   </head>
@@ -39,7 +40,6 @@
           <a class="browser-button browser-emulator" href="/emu">Emulator</a>
           <div class="horizon-status" data-horizon-status></div>
         </nav>
-        <p id="about-blank-status" role="status" hidden>Use Open About Blank if your browser blocks the automatic popup.</p>
       </header>
       <div class="iframe-container" id="iframe-container"></div>
       <aside id="tab-status" class="tab-status" hidden>
