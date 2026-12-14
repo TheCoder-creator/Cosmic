@@ -17,6 +17,7 @@ function loadScramjetScript(src) {
 }
 
 async function startScramjet(relay) {
+  if (location.protocol === 'about:') throw new Error('Scramjet needs the regular Cosmic page.')
   let endpoint
   try {
     endpoint = new URL(relay)

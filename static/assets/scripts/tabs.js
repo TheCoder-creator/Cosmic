@@ -152,7 +152,7 @@ document.addEventListener('DOMContentLoaded', () => {
   function observedEntry(tab) {
     try {
       const locationInTab = new URL(tab.frame.contentWindow.location.href)
-      if (locationInTab.origin !== location.origin) return
+      if (locationInTab.origin !== window.origin) return
       const parts = locationInTab.pathname + locationInTab.search + locationInTab.hash
       const scramjet = scramjetFrames.get(tab.frame)
       if (scramjet && parts.startsWith(scramjet.prefix)) {
@@ -209,7 +209,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (!tab.started || tab.preparing) return
       const documentUrl = frame.contentDocument?.URL
       if (documentUrl === 'about:blank') return
-      if (documentUrl === location.origin + '/index.html?tab=1' && tab.entries[tab.position].engine !== 'home') return
+      if (documentUrl === window.origin + '/index.html?tab=1' && tab.entries[tab.position].engine !== 'home') return
       const entry = observedEntry(tab)
       if (entry && tab.loading) {
         tab.entries[tab.position] = entry
@@ -249,9 +249,9 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   if (!active) createTab()
-  const initialQuery = new URLSearchParams(location.search).get('q')
+  const initialQuery = new URL(document.baseURI).searchParams.get('q')
   if (initialQuery?.trim()) {
-    history.replaceState(null, '', '/')
+    if (location.protocol !== 'about:') history.replaceState(null, '', '/')
     navigate(active, initialQuery)
   }
 

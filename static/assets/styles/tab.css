@@ -62,3 +62,6 @@ button { font: inherit; color: inherit; cursor: pointer; }
   border-radius: 6px;
   background: #202522;
 }
+
+#open-about-blank[hidden] { display: none; }
+#about-blank-status { margin: 0; padding: 7px 12px; }

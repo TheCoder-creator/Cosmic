@@ -1,9 +1,9 @@
 const cosmicSearchEndpoint = 'https://horizensearch.com/API/cosmic-respones?q='
 
 window.addEventListener('load', () => {
-  navigator.serviceWorker.register('../sw.js?v=4', {
+  navigator.serviceWorker.register(new URL('/sw.js?v=4', document.baseURI), {
     scope: '/a/',
-  })
+  }).catch(() => {})
 })
 document.querySelectorAll('#fs, [data-address-form]').forEach((form) => {
   form.addEventListener('submit', (event) => {

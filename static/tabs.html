@@ -8,11 +8,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="shortcut icon" id="tab-favicon" href="favicon.png" />
     <title id="tab-title">Cosmic Proxy</title>
-    <link rel="stylesheet" href="/assets/styles/tab.css?v=4" />
+    <link rel="stylesheet" href="/assets/styles/tab.css?v=5" />
     <link rel="stylesheet" href="/assets/styles/horizon.css" />
     <script defer src="/assets/scripts/horizon.js"></script>
-    <script defer src="/assets/scripts/scramjet.js?v=2"></script>
-    <script defer src="/assets/scripts/tabs.js?v=9"></script>
+    <script defer src="/assets/scripts/about-blank.js?v=1"></script>
+    <script defer src="/assets/scripts/scramjet.js?v=3"></script>
+    <script defer src="/assets/scripts/tabs.js?v=10"></script>
   </head>
   <body>
     <div class="container">
@@ -21,6 +22,7 @@
           <ul id="tab-list"></ul>
           <button id="add-tab" type="button">+ New Tab</button>
           <button id="reopen-tab" type="button" disabled>Reopen tab</button>
+          <button id="open-about-blank" class="browser-button browser-emulator" type="button" hidden>Open About Blank</button>
         </nav>
         <nav class="browser-toolbar" aria-label="Browser controls">
           <button id="tab-home" class="browser-button" type="button" title="Home" aria-label="Home"><span class="browser-icon" aria-hidden="true">⌂</span></button>
@@ -37,6 +39,7 @@
           <a class="browser-button browser-emulator" href="/emu">Emulator</a>
           <div class="horizon-status" data-horizon-status></div>
         </nav>
+        <p id="about-blank-status" role="status" hidden>Use Open About Blank if your browser blocks the automatic popup.</p>
       </header>
       <div class="iframe-container" id="iframe-container"></div>
       <aside id="tab-status" class="tab-status" hidden>
@@ -44,7 +47,7 @@
         <button id="tab-retry" type="button" hidden>Retry</button>
       </aside>
     </div>
-    <script src="/assets/scripts/index.js?v=19"></script>
+    <script src="/assets/scripts/index.js?v=20"></script>
     <script src="./m/bundle.js?v=4"></script>
     <script src="./m/config.js?v=3"></script>
     <script src="/assets/scripts/main.js?v=33"></script>
