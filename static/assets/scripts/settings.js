@@ -33,7 +33,6 @@ document.addEventListener('DOMContentLoaded', function () {
   iconElement.value = customIcon
   nameElement.value = customName
 
-  document.getElementById('ab-settings-switch').checked = localStorage.getItem('ab') !== 'false'
 })
 
 document.addEventListener('DOMContentLoaded', () => {
@@ -272,9 +271,6 @@ async function AB() {
   if (!await openCosmicBlank()) alert('Allow popups for Cosmic to open another window.')
 }
 
-function toggleAB() {
-  localStorage.setItem('ab', String(document.getElementById('ab-settings-switch').checked))
-}
 // Search Engine
 function EngineChange(dropdown) {
   var selectedEngine = dropdown.value

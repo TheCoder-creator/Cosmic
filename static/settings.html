@@ -18,8 +18,8 @@
   <body class="horizon-section">
     <header class="horizon-bar">
       <nav aria-label="Cosmic navigation">
-        <a href="/">Cosmic Proxy</a>
-        <a href="/s" aria-current="page">Settings</a>
+        <a href="/" data-blank-page="/">Cosmic Proxy</a>
+        <a href="/s" data-blank-page="/s" aria-current="page">Settings</a>
         <a href="/emu">Emulator</a>
       </nav>
       <div class="horizon-status" data-horizon-status></div>
@@ -29,16 +29,7 @@
       <div class="settings-container">
         <div class="settings-card">
           <h3>About:Blank</h3>
-          <p>Open Cosmic in an about:blank window on startup. Your browser may require a click.</p>
-          <div id="ab-settings">
-            <div id="ab-settings-container">
-              <label class="switch">
-                <input type="checkbox" id="ab-settings-switch" class="slider-checkbox" onchange="toggleAB()" />
-                <span class="slider-round"></span>
-              </label>
-            </div>
-            <button onclick="AB()" class="key-button">Open Popup</button>
-          </div>
+          <button onclick="AB()" class="key-button">Open Popup</button>
         </div>
 
         <div class="settings-card">
@@ -194,8 +185,8 @@
     </div>
     <script src="/assets/scripts/main.js?v=33"></script>
     <script src="/assets/scripts/scramjet.js?v=2"></script>
-    <script src="/assets/scripts/about-blank.js?v=2"></script>
-    <script src="/assets/scripts/settings.js?v=26"></script>
+    <script src="/assets/scripts/about-blank.js?v=3"></script>
+    <script src="/assets/scripts/settings.js?v=27"></script>
     <!-- DO NOT REMOVE-->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-WKJQ5QHQTJ"></script>
     <script>

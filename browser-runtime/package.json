@@ -1,0 +1,8 @@
+{
+  "name": "cosmic-browser-runtime",
+  "private": true,
+  "type": "module",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=22" },
+  "dependencies": { "playwright-core": "1.66.0" }
+}

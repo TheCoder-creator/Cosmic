@@ -5,6 +5,7 @@ import { createBareServer } from '@tomphttp/bare-server-node'
 import path from 'node:path'
 import cors from 'cors'
 import config from './config.js'
+import { browserApi } from './browser-api.js'
 const __dirname = process.cwd()
 const server = http.createServer()
 const app = express(server)
@@ -24,6 +25,7 @@ if (config.challenge) {
 app.use(express.json())
 app.use(express.urlencoded({ extended: true }))
 app.use(cors())
+app.all(['/api', '/api/create-session'], browserApi)
 app.get(['/g', '/ap', '/games.html', '/apps.html'], (req, res) => res.redirect('/'))
 if (config.routes !== false) {
   app.get(['/', '/tabs.html'], (req, res) => {

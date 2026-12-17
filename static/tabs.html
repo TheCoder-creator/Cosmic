@@ -8,8 +8,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="shortcut icon" id="tab-favicon" href="favicon.png" />
     <title id="tab-title">Cosmic Proxy</title>
-    <script src="/assets/scripts/about-blank.js?v=2"></script>
-    <script>startCosmicBlank()</script>
+    <script defer src="/assets/scripts/about-blank.js?v=3"></script>
     <link rel="stylesheet" href="/assets/styles/tab.css?v=6" />
     <link rel="stylesheet" href="/assets/styles/horizon.css" />
     <script defer src="/assets/scripts/horizon.js"></script>
@@ -36,7 +35,7 @@
           </form>
           <button class="browser-button" type="button" title="Fullscreen" aria-label="Fullscreen" onclick="expand()"><span class="browser-icon" aria-hidden="true">⛶</span></button>
           <button class="browser-button" type="button" title="Inspect" aria-label="Inspect" onclick="erudaToggle()"><span class="browser-icon" aria-hidden="true">‹/›</span></button>
-          <a class="browser-button" href="/s" title="Settings" aria-label="Settings"><span class="browser-icon" aria-hidden="true">⚙</span></a>
+          <a class="browser-button" href="/s" data-blank-page="/s" title="Settings" aria-label="Settings"><span class="browser-icon" aria-hidden="true">⚙</span></a>
           <a class="browser-button browser-emulator" href="/emu">Emulator</a>
           <div class="horizon-status" data-horizon-status></div>
         </nav>
