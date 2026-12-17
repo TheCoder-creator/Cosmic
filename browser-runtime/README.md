@@ -10,3 +10,9 @@ Set `COSMIC_BROWSER_API_URL` in the Cosmic deployment to the runtime's HTTPS ori
 - `DELETE /api` closes the session with the same credential. Idle sessions expire after ten minutes.
 
 Import `mountCosmicBrowser` from `/assets/scripts/cosmic-browser-client.mjs` and call it with a container element and `{ session }`. Its `navigate(url)` method renders the viewport from the response in an image and sends clicks and keystrokes back over HTTP. The optional `html` field is a text-oriented snapshot for clients with their own renderer. Active scripts, redirects, and upstream WebSockets are disabled in this runtime. The connection transport is authenticated HTTP.
+
+## Hosted Cosmic deployment
+
+The production gateway uses the Cloudflare Chromium runtime in `cloudflare-worker.js`. The Worker uses the Browser Rendering binding named `BROWSER`, a Durable Object binding named `RUNTIME` for `BrowserRuntime`, and a secret named `COSMIC_BROWSER_KEY`. Bundle it with `@cloudflare/puppeteer@2.0.1` before uploading. The hosted runtime currently accepts `https://horizensearch.com`, supports one active session at a time, and expires idle sessions after one minute.
+
+Open `/cosmic-browser.html` with a session token. For personal testing, select **API key for a new session** and enter the private production key. The HTML keeps credentials in memory. Never publish the creation key with an HTML file you plan to share.

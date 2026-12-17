@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cosmic Browser Client</title>
+<style>
+  :root { color-scheme: dark; font: 16px system-ui, sans-serif; background: #0d1410; color: #edf5ef; }
+  body { margin: 0; }
+  main { max-width: 1080px; margin: auto; padding: 24px; }
+  h1 { margin: 0 0 20px; font-size: 1.6rem; }
+  form { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; align-items: end; }
+  label { display: grid; gap: 5px; flex: 1; min-width: 180px; }
+  input, button, select { font: inherit; border: 1px solid #42574a; border-radius: 8px; padding: 9px 12px; }
+  input, select { background: #17251d; color: inherit; }
+  button { color: #09160f; background: #48e499; font-weight: 650; cursor: pointer; }
+  button:disabled { opacity: .5; cursor: default; }
+  #viewport { background: #18251e; border-radius: 8px; overflow: hidden; min-height: 130px; }
+  #status { margin-block: 10px; min-height: 1.5em; }
+  #viewport img:focus-visible { outline: 3px solid #48e499; outline-offset: -3px; }
+  details { margin-top: 14px; }
+  pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+</style>
+<main>
+  <h1>Cosmic Browser Client</h1>
+  <form id="connect">
+    <label>Browser API base URL
+      <input id="api" type="url" value="https://cosmic-eight-nu.vercel.app" required>
+    </label>
+    <label>Session token or API key
+      <input id="token" type="password" autocomplete="off" required>
+    </label>
+    <label>Credential type
+      <select id="credential-type">
+        <option value="token">Session token</option>
+        <option value="key">API key for a new session</option>
+      </select>
+    </label>
+    <button type="submit">Connect</button>
+  </form>
+  <form id="navigate">
+    <label>Website
+      <input id="website" type="url" value="https://horizensearch.com/" required>
+    </label>
+    <button id="go" type="submit" disabled>Open</button>
+    <button id="close-session" type="button" disabled>End session</button>
+  </form>
+  <p id="status" role="status">Enter a session token or your private API key.</p>
+  <div id="viewport" aria-label="Remote browser viewport"></div>
+  <details>
+    <summary>HTML snapshot</summary>
+    <pre id="snapshot"></pre>
+  </details>
+</main>
+<script>
+  const connectForm = document.querySelector('#connect')
+  const navigation = document.querySelector('#navigate')
+  const status = document.querySelector('#status')
+  const output = document.querySelector('#snapshot')
+  const viewport = document.querySelector('#viewport')
+  const go = document.querySelector('#go')
+  const end = document.querySelector('#close-session')
+  let client
+  let busy = false
+
+  function render(snapshot) {
+    output.textContent = snapshot.html || ''
+    status.textContent = snapshot.title || snapshot.url || 'Connected'
+  }
+
+  async function run(operation, message) {
+    if (busy) return
+    busy = true
+    status.textContent = message
+    try {
+      const result = await operation()
+      if (result) render(result)
+    } catch (error) {
+      status.textContent = error.message
+    } finally {
+      busy = false
+      go.disabled = end.disabled = !client
+    }
+  }
+
+  connectForm.addEventListener('submit', event => {
+    event.preventDefault()
+    if (client) {
+      status.textContent = 'End the current session before connecting another.'
+      return
+    }
+    run(async () => {
+      const credential = document.querySelector('#token').value.trim()
+      const endpoint = new URL('/api', document.querySelector('#api').value)
+      let session = credential
+      if (document.querySelector('#credential-type').value === 'key') {
+        const response = await fetch(new URL('/api/create-session', endpoint), {
+          method: 'POST',
+          headers: { Authorization: 'Bearer ' + credential },
+        })
+        const result = await response.json()
+        if (!response.ok) throw new Error(result.error || 'Session creation failed.')
+        session = result.session
+      }
+      const { mountCosmicBrowser } = await import('https://cosmic-eight-nu.vercel.app/assets/scripts/cosmic-browser-client.mjs')
+      const next = mountCosmicBrowser(viewport, { session, endpoint })
+      try {
+        const result = await next.snapshot()
+        client = next
+        document.querySelector('#token').value = ''
+        return result
+      } catch (error) {
+        viewport.replaceChildren()
+        throw error
+      }
+    }, 'Connecting…')
+  })
+
+  navigation.addEventListener('submit', event => {
+    event.preventDefault()
+    if (client) run(() => client.navigate(document.querySelector('#website').value), 'Loading website…')
+  })
+
+  end.addEventListener('click', () => {
+    if (!client) return
+    run(async () => {
+      await client.close()
+      client = undefined
+      viewport.replaceChildren()
+      output.textContent = ''
+      status.textContent = 'Session ended.'
+    }, 'Closing session…')
+  })
+
+  viewport.addEventListener('cosmic-error', event => { status.textContent = event.detail.message })
+</script>
+</html>
