@@ -101,7 +101,7 @@
         if (!response.ok) throw new Error(result.error || 'Session creation failed.')
         session = result.session
       }
-      const { mountCosmicBrowser } = await import('https://cosmic-eight-nu.vercel.app/assets/scripts/cosmic-browser-client.mjs?v=2')
+      const { mountCosmicBrowser } = await import('https://cosmic-eight-nu.vercel.app/assets/scripts/cosmic-browser-client.mjs?v=3')
       const next = mountCosmicBrowser(viewport, { session, endpoint })
       try {
         const result = await next.navigate(document.querySelector('#website').value)

@@ -36,12 +36,12 @@ export function mountCosmicBrowser(container, { session, endpoint = new URL('/ap
   const report = operation => operation.catch(error => container.dispatchEvent(new CustomEvent('cosmic-error', { detail: error })))
   image.addEventListener('click', event => {
     const bounds = image.getBoundingClientRect()
-    if (!bounds.width || !bounds.height) return
+    if (!bounds.width || !bounds.height || !image.naturalWidth) return
     image.focus({ preventScroll: true })
     report(send({
       type: 'click',
-      x: (event.clientX - bounds.left) * image.width / bounds.width,
-      y: (event.clientY - bounds.top) * image.height / bounds.height,
+      x: (event.clientX - bounds.left) * image.naturalWidth / bounds.width,
+      y: (event.clientY - bounds.top) * image.naturalHeight / bounds.height,
     }))
   })
   let lastScroll = 0
