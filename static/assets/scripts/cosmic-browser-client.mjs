@@ -24,6 +24,7 @@ export function mountCosmicBrowser(container, { session, endpoint = new URL('/ap
         image.alt = result.title || 'Remote browser viewport'
         image.width = result.width
         image.height = result.height
+        container.dispatchEvent(new CustomEvent('cosmic-snapshot', { detail: result }))
       }
       return result
     })
@@ -36,12 +37,22 @@ export function mountCosmicBrowser(container, { session, endpoint = new URL('/ap
   image.addEventListener('click', event => {
     const bounds = image.getBoundingClientRect()
     if (!bounds.width || !bounds.height) return
+    image.focus({ preventScroll: true })
     report(send({
       type: 'click',
       x: (event.clientX - bounds.left) * image.width / bounds.width,
       y: (event.clientY - bounds.top) * image.height / bounds.height,
     }))
   })
+  let lastScroll = 0
+  image.addEventListener('wheel', event => {
+    if (document.activeElement !== image) return
+    event.preventDefault()
+    const now = performance.now()
+    if (now - lastScroll < 120) return
+    lastScroll = now
+    report(send({ type: 'scroll', dy: Math.max(-1500, Math.min(1500, event.deltaY)) }))
+  }, { passive: false })
   image.addEventListener('keydown', event => {
     if (event.ctrlKey || event.metaKey || event.altKey) return
     event.preventDefault()

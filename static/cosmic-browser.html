@@ -101,14 +101,15 @@
         if (!response.ok) throw new Error(result.error || 'Session creation failed.')
         session = result.session
       }
-      const { mountCosmicBrowser } = await import('https://cosmic-eight-nu.vercel.app/assets/scripts/cosmic-browser-client.mjs')
+      const { mountCosmicBrowser } = await import('https://cosmic-eight-nu.vercel.app/assets/scripts/cosmic-browser-client.mjs?v=2')
       const next = mountCosmicBrowser(viewport, { session, endpoint })
       try {
-        const result = await next.snapshot()
+        const result = await next.navigate(document.querySelector('#website').value)
         client = next
         document.querySelector('#token').value = ''
         return result
       } catch (error) {
+        if (document.querySelector('#credential-type').value === 'key') await next.close().catch(() => {})
         viewport.replaceChildren()
         throw error
       }
@@ -123,7 +124,7 @@
   end.addEventListener('click', () => {
     if (!client) return
     run(async () => {
-      await client.close()
+      await client.close().catch(() => {})
       client = undefined
       viewport.replaceChildren()
       output.textContent = ''
@@ -131,6 +132,7 @@
     }, 'Closing session…')
   })
 
+  viewport.addEventListener('cosmic-snapshot', event => render(event.detail))
   viewport.addEventListener('cosmic-error', event => { status.textContent = event.detail.message })
 </script>
 </html>

@@ -3,6 +3,22 @@ import puppeteer from '@cloudflare/puppeteer'
 const width = 1280
 const height = 720
 const lifetime = 60000
+const assetOrigins = new Set([
+  'https://fonts.googleapis.com', 'https://fonts.gstatic.com', 'https://cdnjs.cloudflare.com',
+  'https://home.horizensearch.com', 'https://wzfdomantqeaedfexpgq.supabase.co',
+  'https://xlisbmtenekjmundxbcn.supabase.co', 'https://api.open-meteo.com',
+  'https://api.pexels.com', 'https://images.pexels.com', 'https://www.googleapis.com',
+  'https://i.ytimg.com', 'https://icons.duckduckgo.com',
+])
+
+function allowedResource(request) {
+  const address = request.url()
+  if (allowed(address)) return true
+  if (request.isNavigationRequest()) return false
+  const url = new URL(address)
+  return assetOrigins.has(url.origin) ||
+    (url.origin === 'https://cdn.jsdelivr.net' && url.pathname.startsWith('/npm/@supabase/supabase-js@2'))
+}
 
 const allowed = value => {
   try {
@@ -60,7 +76,7 @@ export class BrowserRuntime {
           await page.setRequestInterception(true)
           page.on('request', intercepted => {
             if (intercepted.isInterceptResolutionHandled()) return
-            const permitted = allowed(intercepted.url())
+            const permitted = allowedResource(intercepted)
             return (permitted ? intercepted.continue() : intercepted.abort()).catch(() => {})
           })
           // Keep web content on the owner's site, including connections that bypass HTTP interception.
@@ -118,6 +134,9 @@ export class BrowserRuntime {
       if (page.url() !== 'about:blank' && !allowed(page.url())) {
         await this.close()
         return json({ error: 'The page moved outside the allowed site.' }, 403)
+      }
+      if (request.method === 'POST') {
+        await page.waitForNetworkIdle({ idleTime: 250, timeout: 1600 }).catch(() => {})
       }
       const html = await page.evaluate(() => {
         const copy = document.body.cloneNode(true)
