@@ -67,6 +67,23 @@
     status.textContent = snapshot.title || snapshot.url || 'Connected'
   }
 
+  function clearSession() {
+    client = undefined
+    viewport.replaceChildren()
+    output.textContent = ''
+    go.disabled = end.disabled = true
+  }
+
+  function showError(error) {
+    if (error.status === 401) {
+      clearSession()
+      status.textContent = 'This session ended. Connect with a fresh session token or use your API key to start another.'
+      document.querySelector('#token').focus()
+      return
+    }
+    status.textContent = error.message
+  }
+
   async function run(operation, message) {
     if (busy) return
     busy = true
@@ -75,7 +92,7 @@
       const result = await operation()
       if (result) render(result)
     } catch (error) {
-      status.textContent = error.message
+      showError(error)
     } finally {
       busy = false
       go.disabled = end.disabled = !client
@@ -101,7 +118,7 @@
         if (!response.ok) throw new Error(result.error || 'Session creation failed.')
         session = result.session
       }
-      const { mountCosmicBrowser } = await import('https://cosmic-eight-nu.vercel.app/assets/scripts/cosmic-browser-client.mjs?v=3')
+      const { mountCosmicBrowser } = await import('https://cosmic-eight-nu.vercel.app/assets/scripts/cosmic-browser-client.mjs?v=4')
       const next = mountCosmicBrowser(viewport, { session, endpoint })
       try {
         const result = await next.navigate(document.querySelector('#website').value)
@@ -125,14 +142,12 @@
     if (!client) return
     run(async () => {
       await client.close().catch(() => {})
-      client = undefined
-      viewport.replaceChildren()
-      output.textContent = ''
+      clearSession()
       status.textContent = 'Session ended.'
     }, 'Closing session…')
   })
 
   viewport.addEventListener('cosmic-snapshot', event => render(event.detail))
-  viewport.addEventListener('cosmic-error', event => { status.textContent = event.detail.message })
+  viewport.addEventListener('cosmic-error', event => showError(event.detail))
 </script>
 </html>

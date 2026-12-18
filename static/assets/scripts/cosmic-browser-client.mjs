@@ -18,7 +18,11 @@ export function mountCosmicBrowser(container, { session, endpoint = new URL('/ap
         body: event && JSON.stringify(event),
       })
       const result = await response.json()
-      if (!response.ok) throw new Error(result.error || 'Cosmic browser request failed.')
+      if (!response.ok) {
+        const error = new Error(result.error || 'Cosmic browser request failed.')
+        error.status = response.status
+        throw error
+      }
       if (result.image) {
         image.src = result.image
         image.alt = result.title || 'Remote browser viewport'
