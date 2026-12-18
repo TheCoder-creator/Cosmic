@@ -81,8 +81,18 @@ export class BrowserRuntime {
           })
           // Keep web content on the owner's site, including connections that bypass HTTP interception.
           await page.evaluateOnNewDocument(() => {
+            const NativeWebSocket = window.WebSocket
+            class HorizenWebSocket extends NativeWebSocket {
+              constructor(address, protocols) {
+                const url = new URL(address, location.href)
+                const permitted = url.protocol === 'wss:' && url.pathname === '/realtime/v1/websocket' &&
+                  ['wzfdomantqeaedfexpgq.supabase.co', 'xlisbmtenekjmundxbcn.supabase.co'].includes(url.hostname)
+                if (!permitted) throw new DOMException('WebSocket origin is outside Horizen.', 'SecurityError')
+                super(url, protocols)
+              }
+            }
             Object.defineProperties(window, {
-              WebSocket: { value: undefined },
+              WebSocket: { value: HorizenWebSocket },
               WebTransport: { value: undefined },
               RTCPeerConnection: { value: undefined },
             })
