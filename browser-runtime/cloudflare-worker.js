@@ -118,6 +118,7 @@ export class BrowserRuntime {
       if (connection && connection !== 'http') return json({ error: 'Use connection=http.' }, 400)
       const { page } = this.session
       const website = url.searchParams.get('website')
+      let inputSettle
       if (request.method === 'GET' && website) {
         if (!allowed(website)) return json({ error: 'This runtime currently allows https://horizensearch.com.' }, 403)
         await page.goto(website, { waitUntil: 'domcontentloaded', timeout: 12000 })
@@ -130,9 +131,11 @@ export class BrowserRuntime {
         } else if (event?.type === 'click' && Number.isFinite(event.x) && Number.isFinite(event.y) &&
             event.x >= 0 && event.x < width && event.y >= 0 && event.y < height) {
           await page.mouse.click(event.x, event.y)
+          inputSettle = { idleTime: 80, timeout: 350 }
         } else if (event?.type === 'key' &&
             /^(?:[a-z0-9]|Enter|Tab|Escape|Backspace|Delete|ArrowUp|ArrowDown|ArrowLeft|ArrowRight)$/i.test(event.key || '')) {
           await page.keyboard.press(event.key)
+          if (event.key === 'Enter') inputSettle = { idleTime: 150, timeout: 900 }
         } else if (event?.type === 'scroll' && Number.isFinite(event.dy) && Math.abs(event.dy) <= 1500) {
           await page.mouse.wheel({ deltaY: event.dy })
         } else {
@@ -145,9 +148,7 @@ export class BrowserRuntime {
         await this.close()
         return json({ error: 'The page moved outside the allowed site.' }, 403)
       }
-      if (request.method === 'POST') {
-        await page.waitForNetworkIdle({ idleTime: 250, timeout: 1600 }).catch(() => {})
-      }
+      if (inputSettle) await page.waitForNetworkIdle(inputSettle).catch(() => {})
       const html = await page.evaluate(() => {
         const copy = document.body.cloneNode(true)
         for (const node of copy.querySelectorAll('script, style, iframe, object, embed, meta, link, svg, template')) node.remove()
