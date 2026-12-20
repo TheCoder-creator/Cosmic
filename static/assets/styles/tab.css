@@ -64,3 +64,6 @@ button { font: inherit; color: inherit; cursor: pointer; }
 }
 
 #open-about-blank[hidden] { display: none; }
+
+.proxy-embed .browser-chrome { display: none; }
+.proxy-embed .container { grid-template-rows: minmax(0, 1fr); }

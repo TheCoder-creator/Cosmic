@@ -1,6 +1,9 @@
 <!doctype html>
 <html lang="en">
   <head>
+    <script>
+      if (/^\/api\/?$/.test(location.pathname)) document.documentElement.classList.add('proxy-embed')
+    </script>
     <meta charset="UTF-8" />
     <meta name="referrer" content="no-referrer" />
     <meta http-equiv="X-Frame-Options" content="SAMEORIGIN" />
@@ -9,7 +12,7 @@
     <link rel="shortcut icon" id="tab-favicon" href="favicon.png" />
     <title id="tab-title">Cosmic Proxy</title>
     <script defer src="/assets/scripts/about-blank.js?v=3"></script>
-    <link rel="stylesheet" href="/assets/styles/tab.css?v=6" />
+    <link rel="stylesheet" href="/assets/styles/tab.css?v=7" />
     <link rel="stylesheet" href="/assets/styles/horizon.css" />
     <script defer src="/assets/scripts/horizon.js"></script>
     <script defer src="/assets/scripts/scramjet.js?v=3"></script>
