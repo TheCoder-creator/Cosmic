@@ -2,6 +2,12 @@ document.addEventListener('DOMContentLoaded', () => {
   const tabList = document.getElementById('tab-list')
   const frames = document.getElementById('iframe-container')
   const address = document.getElementById('searchbar')
+  const pageUrl = new URL(document.baseURI)
+  const embedded = /^\/api\/?$/.test(pageUrl.pathname)
+  const sessionKey = embedded ? 'cosmic.embed.tabs' : 'cosmic.tabs'
+  if (embedded && pageUrl.searchParams.get('fullscreen') === 'false') {
+    document.querySelector('button[aria-label="Fullscreen"]').hidden = true
+  }
   const back = document.getElementById('tab-back')
   const forward = document.getElementById('tab-forward')
   const reopen = document.getElementById('reopen-tab')
@@ -39,7 +45,7 @@ document.addEventListener('DOMContentLoaded', () => {
   function saveSession() {
     try {
       const order = Array.from(tabList.children, item => tabs.get(item))
-      sessionStorage.setItem('cosmic.tabs', JSON.stringify({
+      sessionStorage.setItem(sessionKey, JSON.stringify({
         active: order.indexOf(active),
         tabs: order.map(snapshot),
         closed,
@@ -106,6 +112,27 @@ document.addEventListener('DOMContentLoaded', () => {
       } else if (entry.engine === 'search') {
         tab.frame.src = entry.url
       } else {
+        if (embedded) {
+          tab.preparing = true
+          const registration = await navigator.serviceWorker.register('/sw.js?v=4', { scope: '/a/' })
+          if (!registration.active) {
+            const worker = registration.installing || registration.waiting
+            if (!worker) throw new Error('Cosmic could not start the proxy in this frame.')
+            await new Promise((resolve, reject) => {
+              const check = () => {
+                if (worker.state === 'activated' || worker.state === 'redundant') {
+                  worker.removeEventListener('statechange', check)
+                  if (worker.state === 'activated') resolve()
+                  else reject(new Error('Cosmic could not start the proxy in this frame.'))
+                }
+              }
+              worker.addEventListener('statechange', check)
+              check()
+            })
+          }
+          if (tab.attempt !== attempt || !tabs.has(tab.item)) return
+          tab.preparing = false
+        }
         const prefix = entry.engine === 'dy' ? '/a/q/' : '/a/'
         tab.frame.src = prefix + __uv$config.encodeUrl(entry.url)
       }
@@ -238,7 +265,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   try {
-    const session = JSON.parse(sessionStorage.getItem('cosmic.tabs'))
+    const session = JSON.parse(sessionStorage.getItem(sessionKey))
     const restored = Array.isArray(session?.tabs) ? session.tabs.filter(validState).slice(0, 12) : []
     const recentlyClosed = Array.isArray(session?.closed) ? session.closed.filter(validState).slice(-10) : []
     closed.push(...recentlyClosed)
@@ -249,7 +276,12 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   if (!active) createTab()
-  const initialQuery = new URL(document.baseURI).searchParams.get('q')
+  if (embedded) {
+    const url = webUrl(pageUrl.searchParams.get('website'))
+    if (url) openEntry(active, { url, engine: 'uv' })
+  }
+
+  const initialQuery = embedded ? null : pageUrl.searchParams.get('q')
   if (initialQuery?.trim()) {
     if (location.protocol !== 'about:') history.replaceState(null, '', '/')
     navigate(active, initialQuery)

@@ -30,4 +30,4 @@ Open `/cosmic-browser.html` with a session token. For personal testing, select *
 ></iframe>
 ```
 
-Enter a short-lived session token to open the requested page. Your backend can create a session and append `#session=YOUR_SHORT_LIVED_TOKEN` to connect automatically. The embed clears the fragment after reading it. Keep the API key on your backend. Set `fullscreen=false` to hide the fullscreen control. The hosted runtime's website rules apply to embeds.
+This embed opens the encoded HTTP or HTTPS address through Cosmic’s regular browsing engine. Use `fullscreen=false` to hide the fullscreen control. The embed uses browser service workers, so browser restrictions on third-party frames can affect compatibility. Session creation and JSON API requests still use their existing credentials.

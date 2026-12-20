@@ -30,7 +30,7 @@ app.get('/api', (req, res, next) => {
     req.get('Sec-Fetch-Dest') === 'iframe'
   if (!embed || typeof req.query.website !== 'string' || req.query.session || req.get('Authorization')) return next()
   res.set('Cache-Control', 'no-store')
-  return res.sendFile(path.join(__dirname, 'static', 'cosmic-browser.html'))
+  return res.sendFile(path.join(__dirname, 'static', 'tabs.html'))
 })
 app.all(['/api', '/api/create-session'], browserApi)
 app.get(['/g', '/ap', '/games.html', '/apps.html'], (req, res) => res.redirect('/'))
