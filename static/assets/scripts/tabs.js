@@ -6,7 +6,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const embedded = /^\/api\/?$/.test(pageUrl.pathname)
   const sessionKey = embedded ? 'cosmic.embed.tabs' : 'cosmic.tabs'
   if (embedded && pageUrl.searchParams.get('fullscreen') === 'false') {
-    document.querySelector('button[aria-label="Fullscreen"]').hidden = true
+    document.querySelector('button[aria-label="Fullscreen"]').style.display = 'none'
   }
   const back = document.getElementById('tab-back')
   const forward = document.getElementById('tab-forward')
@@ -139,7 +139,10 @@ document.addEventListener('DOMContentLoaded', () => {
     } catch (error) {
       if (tab.attempt === attempt) {
         tab.preparing = false
-        finishLoad(tab, error.message || 'This page could not load.')
+        const blocked = embedded && (error.name === 'SecurityError' || /denied permission to use Service Worker/.test(error.message))
+        finishLoad(tab, blocked
+          ? 'Your browser blocks Cosmic’s service worker in this frame.'
+          : error.message || 'This page could not load.')
       }
     }
   }
