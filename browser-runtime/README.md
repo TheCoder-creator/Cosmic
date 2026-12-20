@@ -16,3 +16,18 @@ Import `mountCosmicBrowser` from `/assets/scripts/cosmic-browser-client.mjs` and
 The production gateway uses the Cloudflare Chromium runtime in `cloudflare-worker.js`. The Worker uses the Browser Rendering binding named `BROWSER`, a Durable Object binding named `RUNTIME` for `BrowserRuntime`, and a secret named `COSMIC_BROWSER_KEY`. Bundle it with `@cloudflare/puppeteer@2.0.1` before uploading. The hosted runtime currently accepts `https://horizensearch.com`, supports one active session at a time, and expires idle sessions after one minute.
 
 Open `/cosmic-browser.html` with a session token. For personal testing, select **API key for a new session** and enter the private production key. The HTML keeps credentials in memory. Never publish the creation key with an HTML file you plan to share.
+
+
+## Embed a browser session
+
+```html
+<iframe
+  src="https://cosmic-eight-nu.vercel.app/api/?website=https%3A%2F%2Fhorizensearch.com%2F&amp;fullscreen=true"
+  title="Cosmic browser"
+  width="960"
+  height="720"
+  allowfullscreen
+></iframe>
+```
+
+Enter a short-lived session token to open the requested page. Your backend can create a session and append `#session=YOUR_SHORT_LIVED_TOKEN` to connect automatically. The embed clears the fragment after reading it. Keep the API key on your backend. Set `fullscreen=false` to hide the fullscreen control. The hosted runtime's website rules apply to embeds.

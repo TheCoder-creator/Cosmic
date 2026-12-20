@@ -16,6 +16,11 @@
   button:disabled { opacity: .5; cursor: default; }
   #viewport { background: #18251e; border-radius: 8px; overflow: hidden; min-height: 130px; }
   #status { margin-block: 10px; min-height: 1.5em; }
+  .embed-fill main { max-width: none; padding: 12px; }
+  .embed-fill #viewport { min-height: 50vh; }
+  #viewport:fullscreen { display: grid; place-items: center; background: #0d1410; }
+  #viewport:fullscreen img { max-width: 100vw; max-height: 100vh; object-fit: contain; }
+  [hidden] { display: none !important; }
   #viewport img:focus-visible { outline: 3px solid #48e499; outline-offset: -3px; }
   details { margin-top: 14px; }
   pre { white-space: pre-wrap; overflow-wrap: anywhere; }
@@ -42,6 +47,7 @@
       <input id="website" type="url" value="https://horizensearch.com/" required>
     </label>
     <button id="go" type="submit" disabled>Open</button>
+    <button id="fullscreen" type="button" hidden>Fullscreen</button>
     <button id="close-session" type="button" disabled>End session</button>
   </form>
   <p id="status" role="status">Enter a session token or your private API key.</p>
@@ -59,6 +65,30 @@
   const viewport = document.querySelector('#viewport')
   const go = document.querySelector('#go')
   const end = document.querySelector('#close-session')
+  const params = new URLSearchParams(location.search)
+  const embedded = /^\/api\/?$/.test(location.pathname)
+  const website = document.querySelector('#website')
+  const credentialType = document.querySelector('#credential-type')
+  const tokenInput = document.querySelector('#token')
+  const fullscreen = document.querySelector('#fullscreen')
+
+  if (embedded) {
+    website.value = params.get('website') || website.value
+    const api = document.querySelector('#api')
+    api.value = location.origin
+    api.closest('label').hidden = true
+    credentialType.value = 'token'
+    credentialType.closest('label').hidden = true
+    tokenInput.closest('label').firstChild.textContent = 'Session token'
+    document.body.classList.toggle('embed-fill', params.get('fullscreen') === 'true')
+    fullscreen.hidden = params.get('fullscreen') === 'false' || !document.fullscreenEnabled
+    fullscreen.addEventListener('click', () => {
+      viewport.requestFullscreen().catch(() => {
+        status.textContent = 'Fullscreen is unavailable in this frame.'
+      })
+    })
+  }
+
   let client
   let busy = false
 
@@ -149,5 +179,13 @@
 
   viewport.addEventListener('cosmic-snapshot', event => render(event.detail))
   viewport.addEventListener('cosmic-error', event => showError(event.detail))
+  if (embedded) {
+    const session = new URLSearchParams(location.hash.slice(1)).get('session')
+    if (session) {
+      history.replaceState(null, '', location.pathname + location.search)
+      tokenInput.value = session
+      connectForm.requestSubmit()
+    }
+  }
 </script>
 </html>
